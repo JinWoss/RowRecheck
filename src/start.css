@@ -1,0 +1,225 @@
+.shell .demo {
+  background: linear-gradient(105deg, #f1faf7 0, #fff 56%);
+  border-color: #cbdfe0;
+}
+.shell .demo .tile {
+  background: #d8f2e8;
+  color: #057362;
+}
+.shell .demo h2 {
+  font-weight: 650;
+  letter-spacing: 0.1px;
+}
+.shell .demo .preview20 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.preview20 s,
+.preview20 b {
+  text-decoration: none;
+  font-size: 13px;
+  padding: 3px 7px;
+  border-radius: 5px;
+}
+.preview20 s {
+  color: #953d14;
+  background: #fff0e4;
+}
+.preview20 b {
+  color: #006254;
+  background: #dcf7ee;
+}
+.preview20 span,
+.preview20 svg {
+  color: #587080;
+}
+.shell .demo .buttons {
+  margin-left: 12px;
+}
+.shell .demo .buttons button:first-child {
+  background: #087363;
+  border-color: #087363;
+  color: white;
+  box-shadow: 0 2px 3px #0b3f3621;
+}
+.shell .demo .buttons button:first-child:hover {
+  background: #005f51;
+}
+.shell .demo .buttons button.bare {
+  padding-inline: 7px;
+}
+.shell footer .version20 {
+  padding: 2px 0;
+  min-height: 0;
+  height: auto;
+  background: none;
+  border: none;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 500;
+  color: #50687a;
+}
+.version20 span {
+  padding-left: 9px;
+  border-left: 1px solid #cedde2;
+  color: #056a60;
+}
+.version20:hover span {
+  text-decoration: underline;
+}
+.shell .coach20 {
+  margin: 0 0 14px;
+  border: 1px solid #b9ded4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  background: #ebf8f3;
+  color: #254c4b;
+  padding: 8px 12px 8px 16px;
+  border-radius: 10px;
+  line-height: 1.6;
+}
+.coach20 > svg {
+  width: 20px;
+  height: 20px;
+  color: #027768;
+  flex: none;
+}
+.coach20 strong {
+  color: #00645b;
+  white-space: nowrap;
+}
+.coach20 button.bare {
+  margin-left: auto;
+  height: 28px;
+  min-height: 28px;
+  padding: 4px;
+}
+.tailHint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: #fff7e7;
+  color: #714414;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 10px 0;
+}
+.tailHint button {
+  padding: 4px 9px;
+  min-height: 30px;
+  height: auto;
+  font-size: 13px;
+  color: #814910;
+  border-color: #e3c791;
+  flex: none;
+}
+.aboutHead {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: #10373c;
+  padding: 20px;
+  border-radius: 12px;
+  color: #d1f1e9;
+  font-size: 13px;
+}
+.aboutHead svg {
+  height: 34px;
+  width: 34px;
+  color: #82ebc7;
+}
+.aboutHead strong {
+  color: white;
+  font-size: 20px;
+  display: block;
+  margin-bottom: 6px;
+}
+.about20 h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  margin: 18px 0 4px;
+}
+.about20 h3 svg {
+  width: 18px;
+  color: #04776b;
+}
+.about20 p {
+  line-height: 1.72;
+  color: #465c6a;
+}
+.guide17 .resume20 {
+  margin-top: 12px;
+}
+.shell .slot .zone:focus-visible,
+button:focus-visible {
+  outline: 3px solid #369bdc;
+  outline-offset: 2px;
+}
+.shell .pair .slot .zone {
+  border-radius: 12px;
+}
+.shell .slot .zone strong {
+  font-size: 16px;
+}
+.shell .slot .zone small {
+  font-size: 13px;
+}
+.shell .title li.on i {
+  box-shadow: 0 0 0 4px #d8ece8;
+}
+main.shell:has(.coach20) .title {
+  margin-block: 20px 14px;
+}
+@media (max-width: 1119px) {
+  .shell .demo .preview20 {
+    display: none;
+  }
+  .shell .demo .buttons {
+    margin-left: auto;
+  }
+}
+@media (max-width: 800px) {
+  .shell .coach20 {
+    display: grid;
+    grid-template-columns: 20px 1fr auto;
+    gap: 4px 9px;
+  }
+  .coach20 span {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .coach20 button.bare {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .shell .demo .buttons {
+    margin-left: 0;
+  }
+  .shell footer {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tailHint {
+    flex-wrap: wrap;
+  }
+}
+@media (max-height: 660px) and (min-width: 801px) {
+  .shell .demo {
+    padding-block: 10px;
+  }
+  .shell footer {
+    padding-block: 4px;
+  }
+}

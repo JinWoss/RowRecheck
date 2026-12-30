@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>核表记 · 离线试用</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 'Segoe UI','Microsoft YaHei UI',sans-serif;background:#f5f8f8;color:#1a3543}main,header{max-width:1040px;margin:auto;padding:0 34px}nav{background:white;border-bottom:1px solid #d9e4e6}header,.hero,.row,.actions,.feedback{display:flex;align-items:center;gap:16px}header{height:72px}header strong{font-size:19px}header span{margin-left:auto;color:#436574;font-size:13px}svg{flex-shrink:0}.hero{justify-content:space-between;margin:30px 0 23px}h1{margin:0;font-size:30px;letter-spacing:-.6px}h2{font-size:18px;margin:0}p{margin:5px 0;color:#476575}a,button,select{font:inherit;border-radius:7px;cursor:pointer;padding:10px 16px}a,button{background:#006c60;color:white;text-decoration:none;border:1px solid transparent;font-weight:600;white-space:nowrap}a:hover,button:enabled:hover{background:#00574d;color:white}.sheet{background:white;border:1px solid #d1e0e1;border-radius:12px;overflow:hidden;box-shadow:0 3px 9px #0c304409}.row{padding:20px 24px;border-bottom:1px solid #e4eaed;gap:20px}.row:last-child{border:0}.row>div{flex:1}.row b{font-size:17px}.row p{font-size:14px;max-width:575px}.seq{font-weight:700;color:#006c60;text-align:center;line-height:1.5;font-size:22px;min-width:48px}.seq small{display:block;color:#577383;font-weight:400;font-size:12px}select{border:1px solid #bdcfd4;background:white;color:#204150;font-size:14px;min-width:138px;padding:9px 10px}select.done{background:#edf8f5;border-color:#75bcb1;color:#07584e}details{padding:14px 24px;background:#f9fbfb}summary{color:#00675d;cursor:pointer;font-weight:600}details p{font-size:14px}.feedback{margin:22px 0 0;justify-content:space-between;flex-wrap:wrap}.feedback label{display:flex;align-items:center;gap:12px;font-weight:600}button{font-size:14px}button:disabled{background:#dce6e9;color:#526b79;cursor:default}.quiet{background:transparent;color:#315665}footer{border-top:1px solid #d3e1e4;padding:14px 0 24px;margin-top:20px;font-size:13px;color:#536d79}#notice{font-size:14px;color:#06645c;margin-top:14px}a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #368eea;outline-offset:3px}@media(max-width:740px){main,header{padding:0 17px}header{height:58px;gap:9px}header strong{font-size:16px}header span{font-size:12px}h1{font-size:24px}.hero{margin:20px 0;align-items:flex-start;flex-direction:column;gap:8px}.hero a{text-align:center;width:100%}.row{display:grid;grid-template-columns:40px 1fr;gap:7px 12px;align-items:start;padding:17px 14px}.row select{grid-column:2}.seq{min-width:0}.feedback,.feedback label,.actions{width:100%;justify-content:space-between}details{padding:13px 18px}.row b{font-size:16px}.actions{gap:6px}.quiet{padding-left:0}}
+</style></head>
+<body><nav><header><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#067464"/><path d="M8 10h20M8 17h13M8 24h6m4 0 4 4 7-10" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>核表记 · RowRecheck</strong><span>RC6　离线内测</span></header></nav>
+<main><section class="hero"><div><h1>用 10 分钟核对一份报价</h1><p>只用练习数据。另一个标签页会打开核表记，每做完一步就回这里记录结果。</p></div><a href="../../dist/RowRecheck.html" target="_blank" rel="noopener">打开核表记　↗</a></section>
+<div class="sheet">
+<section class="row"><span class="seq">01<small>2 分钟</small></span><div><b>找出涨价的物料</b><p>点「体验采购核对」，确认匹配字段。找出哪家供应商调了价，记下前后单价，试着导出报告。</p></div><select aria-label="任务 1 完成情况"></select></section>
+<section class="row"><span class="seq">02<small>4 分钟</small></span><div><b>用两张报价单检查例外</b><p>在「采购报价」中选择自己的文件，导入同目录下的上期、本期练习 CSV。容差设为 0.01，看看币种变化和重复编号如何处理。</p></div><select aria-label="任务 2 完成情况"></select></section>
+<section class="row"><span class="seq">03<small>4 分钟</small></span><div><b>恢复一次加密批次</b><p>载入批量示例，搜索「杭州」。用至少 10 位的临时练习口令加密保存，核对并保存结果。关闭应用页，再从这里打开，用原口令恢复。</p></div><select aria-label="任务 3 完成情况"></select></section>
+<details><summary>查看核验答案</summary>
+<p>01　S01 的物料 0008，含税单价从 11.30 涨到 12.43。</p>
+<p>02　8 组中有 2 组变化、2 组待确认、2 组一致、新增与移除各 1 组。币种变化单列，重复编号需人工确认。</p>
+<p>03　搜索只显示 1 项，实际核对 3 对。汇总有 4 组差异、1 组待确认。重新打开后应要求输入原口令。</p></details>
+</div>
+<section class="feedback"><label>最需要改进<select id="priority"><option>暂不选择</option><option>入门指引</option><option>字段匹配</option><option>差异说明</option><option>导出报告</option><option>批次恢复</option><option>速度和内存</option><option>核对有误</option></select></label><div class="actions"><button class="quiet" id="reset">清空选择</button><button id="save" disabled>保存反馈到本机</button></div></section>
+<div id="notice" role="status">已记录 0 / 3 项。选择仅保留在本页，刷新后清空。</div>
+<footer>自愿参与，可随时退出。只保存你选择的选项和版本号，不上传数据。分享前请自行检查，只把反馈文本交给邀请人。遇到误判或记录丢失请停止试用。</footer>
+</main>
+<script>
+const tasks=Array.from(document.querySelectorAll('.row select'))
+const save=document.querySelector('#save'),priority=document.querySelector('#priority'),note=document.querySelector('#notice')
+for (const task of tasks) for(const text of ['未尝试','独立完成','需要提示','遇到困难'])task.add(new Option(text,text))
+function update(){
+const n=tasks.filter(t=>t.selectedIndex>0).length
+for(const task of tasks)task.classList.toggle('done',task.selectedIndex>0)
+save.disabled=n===0&&priority.selectedIndex===0
+note.textContent='已记录 '+n+' / 3 项。选择仅保留在本页，刷新后清空。'
+}
+document.addEventListener('change',update)
+document.querySelector('#reset').onclick=()=>{for(const x of [...tasks,priority])x.selectedIndex=0;update()}
+save.onclick=()=>{
+const lines=['核表记 0.13.0-rc.6　自愿反馈',...tasks.map((t,i)=>'任务 '+(i+1)+'　'+t.value),'最需要改进　'+priority.value]
+const a=document.createElement('a')
+const url=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}))
+a.href=url;a.download='核表记-RC6-试用反馈.txt'
+try{a.click();note.textContent='已请求保存反馈，请查看浏览器下载记录。没有自动发送。'}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}
+}
+update()
+</script></body></html>
+

@@ -1,0 +1,88 @@
+{
+  "A": [
+    [
+      [
+        "id,qty,store,price",
+        "M1,10,BJ,18",
+        "M1,20,SH,15",
+        "M2,30,GZ,8",
+        "M3,8,NJ,12"
+      ],
+      [
+        "id,qty,store,price",
+        "M1,20,SH,15",
+        "M1,11,BJ,18",
+        "M2,31,GZ,8",
+        "M4,8,NJ,12"
+      ]
+    ],
+    [
+      ["id,qty,store,price,bin", "M1,11,BJ,18,A", "M1,20,SH,15,Z"],
+      [
+        "id,qty,store,price,bin",
+        "M1,6,BJ,18,A",
+        "M1,5,BJ,18,B",
+        "M1,20,SH,15,Z"
+      ]
+    ],
+    [
+      ["id,qty,store,price", "001,10,BJ,18", "1,12,BJ,19"],
+      ["id,qty,store,price", "1,12,BJ,19", "001,11,BJ,18"]
+    ],
+    [
+      ["id,qty,store,qty", "M1,10,BJ,7", "M2,5,SH,9"],
+      ["id,qty,store,qty", "M1,11,BJ,7", "M2,5,SH,10"]
+    ],
+    [
+      ["id,qty,store,price", "M1,10,BJ,18", "M2,12,SH,20"],
+      ["id,stock,store,price", "M1,11,BJ,18", "M2,12,SH,20"]
+    ],
+    [
+      ["id,qty,store,unit", "M1,1,BJ,box", "M2,10,SH,pc"],
+      ["id,qty,store,unit", "M1,12,BJ,pc", "M2,11,SH,pc"]
+    ]
+  ],
+  "B": [
+    [
+      [
+        "id,qty,store,price",
+        "M1,10,BJ,18",
+        "M1,20,SH,15",
+        "M2,30,GZ,8",
+        "M3,8,NJ,12"
+      ],
+      [
+        "id,qty,store,price",
+        "M1,20,SH,15",
+        "M1,11,BJ,18",
+        "M2,31,GZ,8",
+        "M3,8,NJ,12"
+      ]
+    ],
+    [
+      ["id,qty,store,price,bin", "M1,11,BJ,18,A", "M1,20,SH,15,Z"],
+      [
+        "id,qty,store,price,bin",
+        "M1,6,BJ,18,A",
+        "M1,4,BJ,18,B",
+        "M1,20,SH,15,Z"
+      ]
+    ],
+    [
+      ["id,qty,store,price", "001,10,BJ,18", "1,12,BJ,19"],
+      ["id,qty,store,price", "1,12,BJ,19", "001,10,BJ,18"]
+    ],
+    [
+      ["id,qty,store,qty", "M1,10,BJ,7", "M2,5,SH,9"],
+      ["id,qty,store,qty", "M1,10,BJ,7", "M2,5,SH,10"]
+    ],
+    [
+      ["id,qty,store,price", "M1,10,BJ,18", "M2,12,SH,20"],
+      ["id,stock,store,price", "M1,11,BJ,18", "M2,13,SH,20"]
+    ],
+    [
+      ["id,qty,store,unit", "M2,1,BJ,box", "M3,10,SH,pc"],
+      ["id,qty,store,unit", "M2,12,BJ,pc", "M3,11,SH,pc"]
+    ]
+  ]
+}

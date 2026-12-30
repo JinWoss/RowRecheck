@@ -1,0 +1,697 @@
+main[hidden] {
+  display: none !important;
+}
+@media (min-width: 761px) and (max-height: 720px) {
+  .rail {
+    gap: 14px;
+    padding-block: 16px;
+  }
+  .rail .railGroup button,
+  .rail .railBottom button {
+    padding-block: 9px;
+  }
+}
+@media (max-width: 760px) {
+  .rail .railGroup:not(.tools17) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .rail .railGroup:not(.tools17) button {
+    padding: 7px 2px;
+    gap: 4px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .rail .railGroup:not(.tools17) button svg {
+    display: none;
+  }
+}
+.batch21 {
+  font-size: 14px;
+  padding-bottom: 18px !important;
+}
+.batch21 header,
+.config21,
+.config21 > div,
+.import21,
+.dock21,
+.dock21 > div,
+.tools21,
+.filters21,
+.change21,
+.example21 > div,
+.task21 .buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.batch21 header,
+.config21,
+.dock21 {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.batch21 header {
+  box-shadow: none;
+  border: 0;
+  background: transparent;
+  margin: clamp(20px, 4vh, 40px) 0 22px;
+}
+.batch21 h1 {
+  font-size: 27px;
+  letter-spacing: 0.1px;
+  line-height: 1.35;
+}
+.batch21 h2 {
+  font-size: 17px;
+}
+.batch21 h3 {
+  font-size: 15px;
+  margin: 0;
+}
+.rail .railGroup button[aria-pressed] {
+  transition: color 0.1s;
+}
+.batch21 .config21 > div {
+  flex-wrap: wrap;
+}
+.batch21 .config21 > div:last-child {
+  margin-left: auto;
+}
+.batch21 .filters21 button:hover {
+  border-color: #b5d5d4;
+}
+.batch21 button.bare.period21 {
+  margin-right: 10px;
+}
+@media (max-width: 760px) {
+  .batch21 .config21 > div:last-child {
+    margin-left: 0;
+  }
+}
+.batch21 p {
+  font-size: 13px;
+  color: #506778;
+  margin: 5px 0 0;
+  line-height: 1.6;
+}
+.batch21 button svg {
+  width: 16px;
+  height: 16px;
+}
+.batch21 button {
+  padding: 8px 13px;
+  min-height: 36px;
+  font-size: 13px;
+}
+.batch21 .batchboard {
+  background: white;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.import21 {
+  margin: 22px 24px 0;
+  padding: 32px 26px;
+  gap: 18px;
+  border: 1px dashed #76b8ae;
+  border-radius: 12px;
+  background:
+    radial-gradient(#d4ede7 1px, transparent 1px) right top / 14px 14px
+      no-repeat,
+    linear-gradient(115deg, #eef9f6, #f6fafb);
+}
+.folder21 {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  background: white;
+  border: 1px solid #d5eae4;
+  border-radius: 12px;
+  padding: 10px;
+  color: #067967;
+  box-shadow: 0 3px 8px #05654f09;
+}
+.import21 button {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.import21.short {
+  padding: 13px 17px;
+  margin-top: 17px;
+}
+.import21.short h2 {
+  font-size: 15px;
+}
+.import21.drag {
+  border-color: #00796b;
+  box-shadow: inset 0 0 0 2px #008c7433;
+  background: #e0f6ef;
+}
+.import21 p {
+  margin-top: 3px;
+}
+.config21 {
+  padding: 16px 24px;
+  font-size: 13px;
+  color: #496072;
+}
+.config21 select,
+.entry21 select,
+.task21 select,
+.task21 input:not([type='checkbox'], [type='file']) {
+  box-sizing: border-box;
+  min-width: 0;
+  border: 1px solid #cbdbe3;
+  border-radius: 7px;
+  background: white;
+  font-size: 13px;
+  height: 35px;
+  color: #193545;
+  padding: 4px 8px;
+}
+.config21 select {
+  max-width: 183px;
+}
+.replace21 {
+  overflow: hidden;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  border-radius: 7px;
+  background: #fff;
+  color: #075c56;
+  border: 1px solid #c4dbd9;
+  cursor: pointer;
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.replace21:hover,
+.replace21:focus-within {
+  background: #e8f6f3;
+  border-color: #188775;
+}
+.replace21 input[type='file'] {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  cursor: pointer;
+}
+.example21 {
+  border-top: 1px solid #dfe9ed;
+  padding: 23px 25px 26px;
+}
+.example21 > div {
+  padding: 14px 0;
+  border-bottom: 1px solid #e9eff1;
+  gap: 25px;
+  color: #284960;
+}
+.example21 div span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.example21 svg {
+  width: 17px;
+  height: 17px;
+  color: #6d8597;
+}
+.example21 small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #027262;
+}
+.example21 small svg {
+  color: inherit;
+}
+.example21 p {
+  margin-top: 18px;
+}
+.metrics21 {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  padding: 15px 0;
+  background: #f6fafb;
+  border-block: 1px solid #dfebef;
+  color: #536b7a;
+  font-size: 12px;
+}
+.metrics21 div {
+  padding: 0 22px;
+}
+.metrics21 div + div {
+  border-left: 1px solid #dfe8ec;
+}
+.metrics21 b {
+  display: block;
+  font-size: 19px;
+  color: #143849;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.metrics21 div:nth-child(2) b {
+  color: #037561;
+}
+.metrics21 div:nth-child(5) b {
+  color: #255daa;
+}
+.filters21 {
+  padding: 12px 20px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.filters21 button {
+  color: #536776;
+  min-height: 30px;
+  padding: 6px 11px;
+  border: 1px solid transparent;
+  background: #f3f6f8;
+  border-radius: 7px;
+  box-shadow: none;
+}
+.filters21 button[aria-pressed='true'] {
+  background: #e4f5ef;
+  border-color: #94cebf;
+  color: #006757;
+}
+.grid21 {
+  display: grid;
+  align-items: center;
+  grid-template-columns:
+    minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.9fr)
+    112px 135px;
+  gap: 13px;
+  font-size: 13px;
+  padding: 13px 21px;
+}
+.grid21.head21 {
+  background: #edf3f6;
+  font-weight: 600;
+  color: #385667;
+  padding-block: 9px;
+  font-size: 12px;
+}
+.head21 span:last-child {
+  text-align: right;
+  padding-right: 10px;
+}
+.entry21 + .entry21 {
+  border-top: 1px solid #e1e9ed;
+}
+.entry21:hover {
+  background: #fbfdfd;
+}
+.grid21 small {
+  display: block;
+  font-size: 12px;
+  color: #597081;
+  margin-top: 4px;
+}
+.grid21 strong,
+.grid21 > span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.grid21 select {
+  width: 100%;
+  max-width: 100%;
+}
+.grid21 div {
+  min-width: 0;
+}
+.grid21 .bare.period21 {
+  min-height: 21px;
+  font-size: 12px;
+  padding: 2px 0;
+  color: #007160;
+}
+.tools21 {
+  justify-content: flex-end;
+  gap: 4px;
+}
+.tools21 button,
+.tools21 button.icon21 {
+  min-height: 30px;
+  padding: 5px 7px;
+  gap: 1px;
+}
+.tools21 button.icon21 {
+  color: #456175;
+  border: 1px solid #d7e3e9;
+  box-shadow: none;
+}
+.state21 {
+  display: inline-flex;
+  font-size: 12px;
+  border-radius: 5px;
+  color: #375570;
+  background: #eff3f6;
+  padding: 3px 7px;
+}
+.state21[data-state='已完成'] {
+  color: #066953;
+  background: #e1f5ec;
+}
+.state21[data-state='失败'] {
+  color: #a13a1f;
+  background: #ffeee6;
+}
+.state21[data-state='未配对'] {
+  color: #84500b;
+  background: #fff2d8;
+}
+.batch21 .warn21,
+.task21 .warn21 {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin: 0 20px 12px;
+  padding: 8px 12px;
+  line-height: 1.5;
+  color: #894311;
+  background: #fff6e9;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.warn21 svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.batch21 .none21 {
+  margin: 24px;
+  text-align: center;
+}
+.dock21 {
+  background: #fff;
+  position: sticky;
+  bottom: 10px;
+  border-radius: 12px;
+  padding: 13px 19px;
+  border: 1px solid #d7e5ea;
+  box-shadow: 0 5px 22px #12354410;
+  z-index: 2;
+}
+.dock21 > span {
+  flex: 1;
+  min-width: 200px;
+  font-size: 13px;
+  color: #425c6a;
+  line-height: 1.55;
+}
+.dock21 > div {
+  flex-wrap: wrap;
+}
+.dock21 button {
+  min-height: 39px;
+}
+dialog:has(.task21) {
+  width: min(810px, 94vw);
+}
+.task21 {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.task21 > * {
+  min-width: 0;
+}
+.task21 .warn21 {
+  margin: 0;
+}
+.task21 label:not(.replace21) {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: #375368;
+}
+.task21 .change21 {
+  background: #f2f7f9;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.change21 span {
+  flex: 1;
+}
+.task21 .flip21 {
+  justify-self: start;
+  padding: 0;
+}
+.ranges21 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.ranges21 fieldset {
+  min-width: 0;
+  border: 1px solid #d6e2e7;
+  border-radius: 8px;
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+.ranges21 legend {
+  font-weight: 600;
+  padding: 0 6px;
+}
+.range21 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.range21 input,
+.ranges21 select,
+.ranges21 label {
+  width: 100%;
+  min-width: 0;
+}
+.task21 label.ack21 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.task21 .buttons {
+  justify-content: flex-end;
+}
+.detail21 {
+  overflow: auto;
+  max-height: 48vh;
+}
+.detail21 table {
+  min-width: 810px;
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+}
+.detail21 td,
+.detail21 th {
+  padding: 8px;
+  border-bottom: 1px solid #dbe5e7;
+  text-align: left;
+  white-space: pre-wrap;
+  min-width: 68px;
+  max-width: 180px;
+  overflow-wrap: anywhere;
+}
+.detail21 th {
+  position: sticky;
+  top: 0;
+  background: #edf3f6;
+}
+.detail21 td:nth-child(4) {
+  color: #98450b;
+}
+.detail21 td:nth-child(5) {
+  color: #087463;
+}
+@media (max-width: 980px) {
+  .grid21 {
+    grid-template-columns: 1fr 1fr 110px 103px 122px;
+    gap: 8px;
+    padding-inline: 13px;
+  }
+  .metrics21 div {
+    padding: 0 13px;
+  }
+  .config21 > div {
+    flex-wrap: wrap;
+  }
+  .config21 {
+    gap: 12px;
+  }
+  .dock21 {
+    position: static;
+  }
+}
+@media (max-width: 760px) {
+  .batch21 h1 {
+    font-size: 23px;
+  }
+  .batch21 header {
+    margin-block: 17px;
+  }
+  .import21,
+  .import21.short {
+    margin: 12px;
+    padding: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .import21 button {
+    margin: 0;
+  }
+  .config21,
+  .example21,
+  .filters21 {
+    padding: 10px 13px;
+  }
+  .example21 > div {
+    gap: 8px;
+    font-size: 12px;
+  }
+  .example21 small {
+    display: none;
+  }
+  .metrics21 {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 14px;
+  }
+  .metrics21 b {
+    font-size: 15px;
+  }
+  .grid21.head21 {
+    display: none;
+  }
+  .grid21 {
+    grid-template-columns: 1fr 1fr;
+  }
+  .grid21 > span,
+  .grid21 strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .tools21 {
+    grid-column: 1/-1;
+    justify-content: start;
+  }
+  .ranges21 {
+    grid-template-columns: 1fr;
+  }
+  .filters21 button {
+    padding: 5px;
+  }
+  .config21 select {
+    max-width: 100%;
+  }
+  .config21 > div {
+    min-width: 0;
+  }
+  .dock21 {
+    padding: 12px;
+  }
+  .dock21 > div {
+    gap: 6px;
+  }
+  .task21 .change21 {
+    flex-wrap: wrap;
+  }
+  .task21 .change21 span {
+    min-width: 65px;
+  }
+  .task21 select {
+    max-width: 100%;
+  }
+}
+.batch21 .find28 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 0 10px;
+  margin-left: auto;
+  border: 1px solid #cedde2;
+  border-radius: 8px;
+  color: #637d89;
+  background: white;
+}
+.batch21 .find28:focus-within {
+  outline: 2px solid #087365;
+  outline-offset: 1px;
+}
+.batch21 .find28 input {
+  min-width: 0;
+  width: 176px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  height: 32px;
+  font: inherit;
+  font-size: 13px;
+  box-shadow: none;
+  outline: none;
+}
+.narrow28 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0 20px 12px;
+  font-size: 13px;
+  color: #185856;
+}
+.narrow28 small {
+  color: #496678;
+  font-size: 12px;
+}
+.narrow28 button {
+  margin-left: auto;
+}
+.meter28 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  color: #086754;
+  font-size: 12px;
+}
+.meter28 progress {
+  width: clamp(70px, 11vw, 146px);
+  height: 7px;
+  appearance: none;
+  accent-color: #068577;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.meter28 progress::-webkit-progress-bar {
+  background: #dfefeb;
+}
+.meter28 progress::-webkit-progress-value {
+  background: #078775;
+}
+.meter28 small {
+  color: #526879;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 880px) {
+  .batch21 .find28 {
+    margin: 0;
+    flex: 1;
+    min-width: min(220px, 100%);
+  }
+  .batch21 .find28 input {
+    width: 100%;
+  }
+}

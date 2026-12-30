@@ -1,0 +1,31 @@
+[
+  {
+    "name": "门店订单 · 容差一分",
+    "fields": [
+      {
+        "left": "订单号",
+        "right": "订单号",
+        "role": "key"
+      },
+      {
+        "left": "商品",
+        "right": "商品",
+        "role": "value"
+      },
+      {
+        "left": "单价",
+        "right": "单价",
+        "role": "value",
+        "options": {
+          "kind": "number",
+          "tolerance": "0.01"
+        }
+      },
+      {
+        "left": "数量",
+        "right": "数量",
+        "role": "value"
+      }
+    ]
+  }
+]

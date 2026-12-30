@@ -1,0 +1,43 @@
+{
+  "name": "rowrecheck",
+  "private": true,
+  "license": "MIT",
+  "version": "0.13.0-rc.6",
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build && node scripts/pack.mjs",
+    "package:browser": "node scripts/package-browser.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "pnpm test && pnpm build && pnpm test:e2e"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "0.9.12",
+    "@zip.js/zip.js": "2.29.0",
+    "exceljs": "4.4.0",
+    "lucide-react": "1.96.0",
+    "papaparse": "5.7.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "saxes": "5.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/papaparse": "5.5.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "pdfjs-dist": "6.5.438",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}
+

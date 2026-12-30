@@ -1,0 +1,42 @@
+[
+  {
+    "name": "采购单价与交期",
+    "fields": [
+      {
+        "left": "零件号",
+        "right": "零件号",
+        "role": "key",
+        "options": {
+          "trim": true,
+          "width": true
+        }
+      },
+      {
+        "left": "单价",
+        "right": "单价",
+        "role": "value",
+        "options": {
+          "kind": "number",
+          "digits": 2,
+          "tolerance": "0.01"
+        }
+      },
+      {
+        "left": "交期",
+        "right": "交期",
+        "role": "value",
+        "options": {
+          "kind": "date"
+        }
+      },
+      {
+        "left": "交货地",
+        "right": "交货地",
+        "role": "value",
+        "options": {
+          "trim": true
+        }
+      }
+    ]
+  }
+]

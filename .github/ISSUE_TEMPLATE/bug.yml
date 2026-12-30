@@ -1,0 +1,28 @@
+name: 问题反馈 / Bug report
+description: 用模拟数据描述问题 / Reproduce with synthetic data
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里的内容公开可见。请勿上传原表、客户信息、备份、口令或包含隐私的截图。
+        This form is public. Do not post real files, personal data, passwords, backups or sensitive screenshots.
+  - type: input
+    id: environment
+    attributes:
+      label: 核表记版本、系统与浏览器 / App version, OS and browser
+      placeholder: RC6, Windows 11, Edge
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 用模拟数据复现 / Steps with synthetic data
+      description: 可引用内置示例、匹配字段和容差设置。 / Include the sample, key fields and tolerance.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期与实际结果 / Expected and actual results
+    validations:
+      required: true

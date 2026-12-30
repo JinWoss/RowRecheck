@@ -1,0 +1,355 @@
+.deskTools25,
+.industries25,
+.apply25,
+.welcome25 strong,
+.welcome25 ol,
+.check25,
+.check25 > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.deskTools25,
+.apply25,
+.check25,
+.welcome25 ol {
+  flex-wrap: wrap;
+}
+.desk23 .routes23 {
+  margin: 18px 0 12px;
+  gap: 16px;
+}
+.desk23 .routes23 button {
+  border-radius: 13px;
+  box-shadow: 0 3px 10px #1b425007;
+}
+.desk23 .routes23 button:hover {
+  box-shadow: 0 5px 16px #1b425014;
+}
+.industries25 {
+  background: white;
+  border: 1px solid #d7e3e9;
+  border-radius: 12px;
+  padding: 8px 14px;
+  gap: 12px;
+  min-width: 0;
+}
+.industries25 h2 {
+  font-size: 14px;
+  color: #466276;
+  margin: 0 12px;
+}
+.desk23 .industries25 button {
+  flex: 1;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 12px;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  box-shadow: none;
+  min-width: 0;
+  background: #f5f8fa;
+}
+.industries25 button svg:first-child {
+  color: #067569;
+}
+.industries25 button:nth-child(3) svg:first-child {
+  color: #345eb5;
+}
+.industries25 button:nth-child(4) svg:first-child {
+  color: #98600e;
+}
+.industries25 small {
+  display: block;
+  font-weight: 400;
+  color: #536879;
+  margin-top: 3px;
+  font-size: 12px;
+}
+.industries25 button svg:last-child {
+  margin-left: auto;
+  color: #79909e;
+}
+.desk23 .industries25 button:hover {
+  background: #eef8f6;
+  border-color: #9dcfc6;
+}
+.desk23 .panes23 {
+  margin-top: 12px;
+  gap: 16px;
+}
+.desk23 .panes23 section {
+  border-radius: 13px;
+}
+.welcome25 {
+  position: relative;
+  padding: 16px 4px 0;
+}
+.launch27,
+.coach27,
+.beta27 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.launch27 {
+  margin-top: 12px;
+}
+.launch27 .primary {
+  min-height: 34px;
+  padding: 6px 15px;
+}
+.coach27 {
+  background: #e9f7f3;
+  border: 1px solid #bddfd6;
+  border-radius: 12px;
+  padding: 9px 16px;
+  margin: 0 0 14px;
+  color: #174e49;
+  font-size: 14px;
+}
+.coach27 span,
+.beta27 span {
+  flex: 1 1 200px;
+}
+.coach27 strong {
+  color: #086959;
+}
+.beta27 {
+  font-size: 13px;
+  border-top: 1px solid #dce6ed;
+  color: #516779;
+  margin-top: 8px;
+  padding-top: 8px;
+}
+.beta27 .bare {
+  font-size: 13px;
+}
+.welcome25 strong {
+  font-size: 16px;
+  color: #155d56;
+}
+.welcome25 > button:first-child {
+  position: absolute;
+  right: 0;
+  top: 6px;
+}
+.welcome25 ol {
+  list-style: none;
+  counter-reset: steps;
+  margin: 16px 0 4px;
+  padding: 0;
+  gap: 12px;
+}
+.welcome25 li {
+  font-size: 13px;
+  color: #234252;
+}
+.welcome25 li:before {
+  counter-increment: steps;
+  content: counter(steps);
+  background: #e2f3ef;
+  color: #126e61;
+  display: inline-grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  margin-right: 6px;
+  font-weight: 600;
+}
+.welcome25 button:last-child {
+  padding-left: 0;
+}
+.industry25 {
+  line-height: 1.75;
+  color: #40596d;
+}
+.industry25 > div:not(.buttons) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.industry25 span {
+  border: 1px solid #cddfe7;
+  padding: 5px 9px;
+  background: #f4f9fa;
+  border-radius: 5px;
+  font-size: 13px;
+}
+.industry25 .bare {
+  margin: 8px 0;
+  padding-left: 0;
+}
+.apply25,
+.check25 {
+  padding: 9px 20px;
+  color: #365a6a;
+  font-size: 13px;
+  border-bottom: 1px solid #e1e9ed;
+  background: #fff;
+}
+.apply25 select {
+  min-height: 35px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.apply25 span {
+  flex: 1;
+  min-width: min(100%, 230px);
+}
+dialog:has(.help25) {
+  width: min(900px, 94vw);
+  max-width: 94vw;
+}
+.help25 label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f5f8fa;
+  border: 1px solid #d4e0e8;
+  border-radius: 9px;
+  padding: 0 12px;
+}
+.help25 input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: none;
+}
+.help25 > div {
+  display: grid;
+  grid-template-columns: 156px 1fr;
+  margin-top: 18px;
+  gap: 25px;
+  max-height: 62vh;
+  overflow: auto;
+}
+.help25 nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.help25 nav button {
+  border: 0;
+  box-shadow: none;
+  justify-content: start;
+  min-height: 36px;
+  font-size: 14px;
+  color: #425d6d;
+}
+.help25 nav button[aria-pressed='true'] {
+  background: #e6f5f0;
+  color: #066558;
+}
+.help25 article {
+  line-height: 1.8;
+  color: #354f62;
+  font-size: 14px;
+}
+.help25 article small {
+  color: #577584;
+}
+.help25 h3 {
+  font-size: 19px;
+  color: #183747;
+  margin: 8px 0;
+}
+.help25 ol {
+  padding-left: 20px;
+}
+.help25 li {
+  margin-bottom: 12px;
+}
+.help25 li::marker {
+  color: #08776b;
+  font-weight: bold;
+}
+.check25 {
+  border: 1px solid #d7e4e9;
+  border-radius: 10px;
+  margin: 12px 0;
+  justify-content: space-between;
+  gap: 8px;
+}
+.check25 button {
+  font-size: 13px;
+  min-height: 32px;
+  padding: 5px 10px;
+}
+.check25 svg {
+  color: #0b7667;
+}
+.check25 [role='alert'] {
+  color: #a4371a;
+}
+@media (min-width: 761px) and (max-height: 780px) {
+  .desk23.shell {
+    padding-block: 18px !important;
+  }
+  .desk23 .routes23 button {
+    padding: 15px 19px;
+  }
+  .desk23 .routes23 b {
+    margin-top: 13px;
+  }
+  .desk23 .panes23 section {
+    padding-block: 14px;
+  }
+  .desk23 .welcome25 {
+    padding-top: 10px;
+  }
+  .desk23 .welcome25 ol {
+    margin: 8px 0 2px;
+  }
+  .desk23 footer {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 1000px) {
+  .industries25 h2 {
+    margin: 0;
+  }
+  .desk23 .industries25 button {
+    padding: 6px;
+    gap: 7px;
+  }
+  .industries25 button svg:last-child {
+    display: none;
+  }
+  .industries25 {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+}
+@media (max-width: 760px) {
+  .industries25 {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .industries25 h2 {
+    padding: 6px;
+  }
+  .industries25 small {
+    display: inline;
+    margin-left: 10px;
+  }
+  .help25 > div {
+    display: block;
+  }
+  .help25 nav {
+    flex-direction: row;
+    overflow: auto;
+    margin-bottom: 14px;
+  }
+  .help25 nav button {
+    flex: none;
+  }
+  .deskTools25 {
+    gap: 4px;
+  }
+  .check25 {
+    padding: 10px;
+  }
+}

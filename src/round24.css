@@ -1,0 +1,164 @@
+.advice24 {
+  margin: 12px 0;
+  border-left: 3px solid #23847b;
+  padding: 12px 16px;
+  background: #f2f8f8;
+  color: #285766;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.advice24 summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.advice24 p {
+  margin: 6px 0;
+}
+dialog:has(.proof24) {
+  width: min(880px, 96vw);
+  max-width: 96vw;
+}
+.proof24 > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.proof24 strong {
+  margin-right: auto;
+  color: #365870;
+}
+.proof24 section {
+  overflow: auto;
+  background: #e4ebef;
+  margin: 14px 0;
+  padding: 14px;
+  max-height: 60vh;
+  border-radius: 8px;
+}
+.proof24 section img {
+  margin: auto;
+  display: block;
+  height: 54vh;
+  box-shadow: 0 3px 14px #1a385332;
+}
+.proof24 section img.zoom {
+  height: auto;
+  width: 100%;
+}
+.print24 {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  body:has(.print24) > *:not(.print24),
+  body:has(.print24) dialog {
+    display: none !important;
+  }
+  html:has(.print24),
+  body:has(.print24) {
+    display: block !important;
+    overflow: visible !important;
+    width: 210mm !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-width: 0 !important;
+    background: white !important;
+  }
+  .print24 {
+    display: block;
+  }
+  .print24 img {
+    display: block;
+    width: 210mm;
+    height: 296.95mm;
+    break-inside: avoid;
+  }
+  .print24 img + img {
+    break-before: page;
+  }
+}
+.lock24 label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 14px 0;
+  font-weight: 600;
+}
+.lock24 label input:not([type='checkbox']) {
+  flex: 1;
+  min-width: 0;
+}
+.lock24 p,
+.private24 {
+  line-height: 1.7;
+  color: #466073;
+  font-size: 14px;
+}
+.lock24 [role='alert'] {
+  color: #ad3924;
+}
+.private24 {
+  text-align: center;
+  padding: 42px 16px;
+}
+.out23 {
+  flex-wrap: wrap;
+}
+.entry21:nth-child(n + 12) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 76px;
+}
+.advice24 {
+  background: #f6f9fc;
+  border-color: #83a8c7;
+  padding-block: 10px;
+  font-size: 13px;
+}
+.advice24 summary span {
+  color: #50687b;
+  margin-left: 12px;
+  font-weight: 400;
+}
+.links24,
+.hints24 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  margin-top: 8px;
+}
+.links24 span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: white;
+  border: 1px solid #d5e1ed;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.links24 svg {
+  color: #167970;
+  flex-shrink: 0;
+}
+.hints24 {
+  justify-content: space-between;
+  line-height: 1.6;
+}
+.hints24 p {
+  margin: 0;
+}
+.hints24 p + p {
+  color: #52697e;
+}
+.hints24 button {
+  font-size: 13px;
+  min-height: 34px;
+}
