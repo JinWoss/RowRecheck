@@ -1,0 +1,59 @@
+name: RC6 试用反馈 / Trial feedback
+description: 找到差异了吗？未能打开也欢迎反馈。 / Tell us how far you got.
+title: "[RC6] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        此处公开可见。只需描述操作，请勿上传表格、截图、日志、备份或账号信息。
+        This is public. Use synthetic data only. Do not attach files, screenshots, logs or credentials.
+        [只想说一句？在招募帖回复 / Leave a short comment](https://github.com/JinWoss/RowRecheck/issues/1)
+  - type: dropdown
+    id: progress
+    attributes:
+      label: 你完成到哪一步？ / How far did you get?
+      options:
+        - 没能下载或打开 / Could not download or open
+        - 打开了，没完成核对 / Opened but could not finish
+        - 看到了结果，没找到变化 / Got results but could not find the change
+        - 找到了变化 / Found the change
+        - 导出了报告 / Exported a report
+        - 暂未试用 / Have not tried it yet
+    validations:
+      required: true
+  - type: dropdown
+    id: scenario
+    attributes:
+      label: 用途 / Use case
+      options:
+        - 采购报价 / Quotes
+        - 财务或供应商对账 / Reconciliation
+        - 库存 / Inventory
+        - 订单 / Orders
+        - 其他 / Other
+  - type: input
+    id: observation
+    attributes:
+      label: 哪一步顺手或卡住了？ / What worked or got in your way?
+      placeholder: 例如，能看到涨价但找不到原表行号 / Could not trace a change to the original row
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: 希望使用的界面语言 / Preferred interface language
+      options:
+        - 简体中文 / Simplified Chinese
+        - English / 英语
+        - 繁體中文 / Traditional Chinese
+        - 其他，请在上面说明 / Other, specify above
+  - type: dropdown
+    id: discovery
+    attributes:
+      label: 从哪里知道核表记？ / Where did you find us?
+      options:
+        - GitHub 搜索或推荐 / GitHub search or recommendations
+        - 搜索引擎 / Search engine
+        - 社区或文章 / Community or article
+        - 朋友或同事 / Word of mouth
+        - 其他 / Other

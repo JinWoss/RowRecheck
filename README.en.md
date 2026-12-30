@@ -1,10 +1,12 @@
-# RowRecheck · 核表记
+# RowRecheck · Offline Excel and CSV comparison
 
 [简体中文](README.md) · [Download the RC6 browser kit](https://github.com/JinWoss/RowRecheck/releases/download/v0.13.0-rc.6/RowRecheck-v0.13.0-rc.6-browser.zip) · [48-second walkthrough](https://github.com/JinWoss/RowRecheck/releases/download/v0.13.0-rc.6/RowRecheck-RC6.webm) · [Chinese manual](docs/RowRecheck-Guide-ZH.pdf)
 
 **Which supplier raised a price after the spreadsheet was reordered?** Match XLSX and CSV rows by one or more business keys, review old and new values side by side, and trace changes back to the original row numbers.
 
-RowRecheck runs locally in your browser without an account or spreadsheet uploads. **The interface and manual are in Simplified Chinese.** This is the v0.13.0-rc.6 public beta.
+RowRecheck runs locally in your browser without an account or spreadsheet uploads. **RC6 has a Simplified Chinese interface and PDF manual. There is no language switch yet.**
+
+[English button guide](docs/quickstart.en.md) · [Join the two-minute trial](https://github.com/JinWoss/RowRecheck/issues/1) · [Give feedback or request English](https://github.com/JinWoss/RowRecheck/issues/new?template=trial.yml) · [Report a bug](https://github.com/JinWoss/RowRecheck/issues/new?template=bug.yml)
 
 ![RowRecheck browser preview](docs/rc6/cover-en.png)
 
@@ -43,4 +45,3 @@ Compare sheets in one workbook, map multi-row headers, and save rules for repeat
 Please use synthetic examples. Never post actual workbooks, customer details, backups, passwords or sensitive screenshots. The optional feedback form saves locally and sends nothing automatically.
 
 [MIT License](LICENSE) · Copyright (c) 2026 RowRecheck contributors · [Third-party notices](THIRD-PARTY-NOTICES.txt)
-

@@ -1,10 +1,14 @@
-# 核表记 · RowRecheck
+# 核表记 · RowRecheck — Excel / CSV 表格比对与对账
 
 [English](README.en.md) · [下载 RC6 浏览器版](https://github.com/JinWoss/RowRecheck/releases/download/v0.13.0-rc.6/RowRecheck-v0.13.0-rc.6-browser.zip) · [48 秒演示](https://github.com/JinWoss/RowRecheck/releases/download/v0.13.0-rc.6/RowRecheck-RC6.webm) · [中文手册](docs/RowRecheck-Guide-ZH.pdf)
 
 **两张报价单，行序变了、列名改了，哪些物料真的涨价了？** 核表记按供应商、物料号等业务字段匹配 Excel 和 CSV。你可以逐项查看新旧值，从报告回到两张表的原始行。
 
-文件在本机浏览器里处理。无需安装、登录或上传表格。当前为 **v0.13.0-rc.6 公开测试版**，界面为简体中文。
+文件在本机浏览器里处理。无需安装、登录或上传表格。当前为 **v0.13.0-rc.6 公开测试版**，界面为简体中文，暂不支持切换语言。
+
+**参与两分钟试用** · [用内置报价找一条涨价记录](https://github.com/JinWoss/RowRecheck/issues/1) · [提交试用反馈](https://github.com/JinWoss/RowRecheck/issues/new?template=trial.yml) · [报告故障](https://github.com/JinWoss/RowRecheck/issues/new?template=bug.yml)
+
+只使用模拟数据即可。打不开、找不到差异或看不懂报告，都可以在置顶帖直接留言。
 
 ![核表记的工作台和采购报价核对界面](docs/rc6/cover.png)
 
@@ -45,4 +49,3 @@
 反馈请使用最小模拟样本。公开 Issue 中请勿提交原表、客户信息、备份、口令或含敏感内容的截图。试用页仅生成本地反馈文件，由你决定是否分享。
 
 项目自有代码采用 [MIT 许可](LICENSE)，Copyright (c) 2026 RowRecheck contributors。请一并保留 [第三方声明](THIRD-PARTY-NOTICES.txt)。
-
