@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 // Invisible format controls in identifiers can create spurious added/removed pairs.
 export const unsafeKey = /[\p{Cc}\p{Cf}\u034f\u2028\u2029]/u
 export type Options = {
@@ -40,7 +41,7 @@ export function validateOptions(o: Options, key: boolean) {
     !['text', 'number', 'date'].includes(o.kind ?? 'text') ||
     (key && o.kind && o.kind !== 'text')
   )
-    return '无效字段设置'
+    return tx('无效字段设置')
   if (
     o.digits !== undefined &&
     (!Number.isInteger(o.digits) ||
@@ -48,30 +49,30 @@ export function validateOptions(o: Options, key: boolean) {
       o.digits > 12 ||
       o.kind !== 'number')
   )
-    return '保留位数只能为 0 至 12'
+    return tx('保留位数只能为 0 至 12')
   if (
     o.tolerance !== undefined &&
     (o.kind !== 'number' ||
       typeof o.tolerance !== 'string' ||
       !/^\d{1,30}(?:\.\d{1,18})?$/.test(o.tolerance))
   )
-    return '容差须为非负数，最多 18 位小数'
+    return tx('容差须为非负数，最多 18 位小数')
   return ''
 }
 export function describe(o?: Options) {
   const parts = [
     o?.kind === 'number'
-      ? '数字 · ' +
-        (o.digits == null ? '不舍入' : o.digits + ' 位小数') +
-        ' · 容差 ' +
+      ? tx('数字 · ') +
+        (o.digits == null ? tx('不舍入') : o.digits + tx(' 位小数')) +
+        tx(' · 容差 ') +
         (o.tolerance ?? '0')
       : o?.kind === 'date'
-        ? '日期 · 忽略时分秒'
-        : '文本',
-    o?.required && '空值待确认',
-    o?.trim && '去首尾空格',
-    o?.width && '全角转半角',
-    o?.fold && '忽略大小写',
+        ? tx('日期 · 忽略时分秒')
+        : tx('文本'),
+    o?.required && tx('空值待确认'),
+    o?.trim && tx('去首尾空格'),
+    o?.width && tx('全角转半角'),
+    o?.fold && tx('忽略大小写'),
   ].filter(Boolean)
   return parts.join(' · ')
 }
@@ -119,7 +120,10 @@ export function judge(a: string, b: string, o?: Options) {
     y = clean(b, o)
   if (o?.required && (!x.trim() || !y.trim()))
     return {
-      issue: (!x.trim() ? '上期' : '') + (!y.trim() ? '本期' : '') + '为空',
+      issue:
+        (!x.trim() ? tx('上期') : '') +
+        (!y.trim() ? tx('本期') : '') +
+        tx('为空'),
     }
   const convert = (s: string) =>
     s === ''
@@ -131,12 +135,12 @@ export function judge(a: string, b: string, o?: Options) {
           : s
   const l = convert(x),
     r = convert(y)
-  const problem = o?.kind === 'number' ? '数字格式无效' : '日期格式无效'
+  const problem = o?.kind === 'number' ? tx('数字格式无效') : tx('日期格式无效')
   if (l === undefined || r === undefined)
     return {
       issue:
-        (l === undefined ? '上期' : '') +
-        (r === undefined ? '本期' : '') +
+        (l === undefined ? tx('上期') : '') +
+        (r === undefined ? tx('本期') : '') +
         problem,
     }
   const equal =

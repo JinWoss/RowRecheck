@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import { useState, useMemo } from 'react'
 import { ClipboardCheck, AlertTriangle } from 'lucide-react'
 import { Dialog } from './Results'
@@ -23,7 +24,7 @@ function visible(value: string) {
               c.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0') +
               ']',
       )
-    : '（空白）'
+    : tx('（空白）')
 }
 export function KeyReview({
   issues,
@@ -37,28 +38,30 @@ export function KeyReview({
   retry: () => void
 }) {
   return (
-    <Dialog title="检查匹配字段" close={close}>
+    <Dialog title={tx('检查匹配字段')} close={close}>
       <div className="check19">
         <p className="issue19">
-          <AlertTriangle size={18} />共 {issues.count.toLocaleString()} 处问题
-          {issues.count > issues.sample.length ? '，仅列出前 50 处' : ''}
-          。修复前不会生成核对结果。
+          <AlertTriangle size={18} />
+          {tx('共')} {issues.count.toLocaleString()} {tx('处问题')}
+          {issues.count > issues.sample.length ? tx('，仅列出前 50 处') : ''}
+          {tx('。修复前不会生成核对结果。')}
         </p>
         <div className="scroll">
           <table>
             <thead>
               <tr>
-                <th>原表位置</th>
-                <th>字段</th>
-                <th>原值</th>
-                <th>问题</th>
+                <th>{tx('原表位置')}</th>
+                <th>{tx('字段')}</th>
+                <th>{tx('原值')}</th>
+                <th>{tx('问题')}</th>
               </tr>
             </thead>
             <tbody>
               {issues.sample.map((x, i) => (
                 <tr key={i}>
                   <td>
-                    {x.side ? '本期' : '上期'}第 {x.line} 行
+                    {x.side ? tx('本期') : tx('上期')}
+                    {tx('第')} {x.line} {tx('行')}
                   </td>
                   <td>
                     {column(x.column)} · {grids[x.side].headers[x.column]}
@@ -71,20 +74,24 @@ export function KeyReview({
           </table>
         </div>
         <small>
-          ␣ 表示空格，方括号内的 U+
-          编码表示特殊字符。空白编号请在源文件中核实后重新导入。
+          {tx(
+            '␣ 表示空格，方括号内的 U+ 编码表示特殊字符。空白编号请在源文件中核实后重新导入。',
+          )}
         </small>
         {issues.trim.length > 0 && (
           <p>
-            可为两期的「{issues.trim.map((i) => grids[0].headers[i]).join('、')}
-            」启用去首尾空格。原文件保持不变，清洗后重复的记录会列为待确认。
+            {tx('可为两期的「')}
+            {issues.trim.map((i) => grids[0].headers[i]).join(tx('、'))}
+            {tx(
+              '」启用去首尾空格。原文件保持不变，清洗后重复的记录会列为待确认。',
+            )}
           </p>
         )}
         <div className="buttons">
-          <button onClick={close}>返回字段设置</button>
+          <button onClick={close}>{tx('返回字段设置')}</button>
           {!!issues.trim.length && (
             <button className="primary" onClick={retry}>
-              去掉首尾空格并重试
+              {tx('去掉首尾空格并重试')}
             </button>
           )}
         </div>
@@ -113,39 +120,40 @@ export function Coverage({
         {!shared ? (
           <span>
             <AlertTriangle size={16} />
-            {noOverlap}
+            {tx(noOverlap)}
           </span>
         ) : (
           <span>
-            两期均有记录 <b>{shared.toLocaleString()}</b> 组
+            {tx('两期均有记录')} <b>{shared.toLocaleString()}</b> {tx('组')}
           </span>
         )}
         {!!(skipped + unused.length) && (
           <span>
-            未参与核对　上期 {skipped} 列 · 本期 {unused.length} 列
+            {tx('未参与核对 上期')} {skipped} {tx('列 · 本期')} {unused.length}{' '}
+            {tx('列')}
           </span>
         )}
         <button className="bare" onClick={() => set(true)}>
           <ClipboardCheck size={15} />
-          核对范围
+          {tx('核对范围')}
         </button>
       </div>
       {open && (
-        <Dialog title="核对范围" close={() => set(false)}>
+        <Dialog title={tx('核对范围')} close={() => set(false)}>
           <div className="check19">
             <p>
-              上期 {grids[0].rows.length.toLocaleString()} 行 · 本期{' '}
-              {grids[1].rows.length.toLocaleString()}{' '}
-              行。两期均有记录的分组包含尚待确认的重复项。
+              {tx('上期')} {grids[0].rows.length.toLocaleString()}{' '}
+              {tx('行 · 本期')} {grids[1].rows.length.toLocaleString()}{' '}
+              {tx('行。两期均有记录的分组包含尚待确认的重复项。')}
             </p>
             <div className="scroll">
               <table>
                 <thead>
                   <tr>
-                    <th>用途</th>
-                    <th>上期</th>
-                    <th>本期</th>
-                    <th>比较方式</th>
+                    <th>{tx('用途')}</th>
+                    <th>{tx('上期')}</th>
+                    <th>{tx('本期')}</th>
+                    <th>{tx('比较方式')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -153,12 +161,12 @@ export function Coverage({
                     <tr key={i}>
                       <td>
                         {p.role === 'key'
-                          ? '匹配'
+                          ? tx('匹配')
                           : p.role === 'value'
-                            ? '对比'
-                            : '忽略'}
+                            ? tx('对比')
+                            : tx('忽略')}
                       </td>
-                      <td>{grids[0].headers[i] || '未命名列'}</td>
+                      <td>{grids[0].headers[i] || tx('未命名列')}</td>
                       <td>
                         {p.role === 'skip' ? '—' : grids[1].headers[p.to]}
                       </td>
@@ -167,20 +175,20 @@ export function Coverage({
                   ))}
                   {unused.map((h, i) => (
                     <tr key={'u' + i}>
-                      <td>忽略</td>
+                      <td>{tx('忽略')}</td>
                       <td>—</td>
                       <td>{h}</td>
-                      <td>本期未参与核对</td>
+                      <td>{tx('本期未参与核对')}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             <small>
-              筛选只影响当前列表。报告包含所有分组和这里列出的规则。
+              {tx('筛选只影响当前列表。报告包含所有分组和这里列出的规则。')}
             </small>
             <div className="buttons">
-              <button onClick={() => set(false)}>返回结果</button>
+              <button onClick={() => set(false)}>{tx('返回结果')}</button>
             </div>
           </div>
         </Dialog>

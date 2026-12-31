@@ -1,3 +1,12 @@
+import {
+  msg as tx,
+  systemMessage,
+  locale,
+  languageSnapshot,
+  subscribeLanguage,
+} from './i18n'
+import { useSyncExternalStore } from 'react'
+import './language.css'
 import { AutoBar, useAutoSave } from './AutoSave'
 import { useMemo, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -88,6 +97,7 @@ import './round25.css'
 const desktop = location.origin === 'https://rowrecheck.invalid'
 const steps = ['选择文件', '确认字段', '复核结果']
 function App() {
+  useSyncExternalStore(subscribeLanguage, languageSnapshot)
   const [compact, density] = useState(() => {
     try {
       return localStorage.getItem('rr.density') === 'compact'
@@ -158,7 +168,7 @@ function App() {
   useEffect(() => {
     templates()
       .then(setRules)
-      .catch(() => setError('当前浏览器不支持本地模板存储，仍可核对文件。'))
+      .catch(() => setError(tx('当前浏览器不支持本地模板存储，仍可核对文件。')))
   }, [])
   const [exercise, practice] = useState<'orders' | 'stock' | 'month'>()
   const [coaching, showCoach] = useState(true)
@@ -227,12 +237,12 @@ function App() {
       pendingDownload.current = ''
       if (state === 'error') {
         setMessage('')
-        setError('保存未完成，请检查磁盘空间与写入权限，然后重试。')
+        setError(tx('保存未完成，请检查磁盘空间与写入权限，然后重试。'))
       } else
         setMessage(
           state === 'saved'
-            ? '文件已保存。'
-            : '已取消保存，核对结果仍在，可以重新导出。',
+            ? tx('文件已保存。')
+            : tx('已取消保存，核对结果仍在，可以重新导出。'),
         )
     }
     if (desktop) window.addEventListener('rr-download', status)
@@ -248,8 +258,8 @@ function App() {
     if (desktop) pendingDownload.current = href.slice(href.lastIndexOf('/') + 1)
     setMessage(
       desktop
-        ? '正在保存文件，请选择新的文件名。'
-        : '已请求下载，请在浏览器下载记录中确认保存。',
+        ? tx('正在保存文件，请选择新的文件名。')
+        : tx('已请求下载，请在浏览器下载记录中确认保存。'),
     )
   }
   function resetNote() {
@@ -306,7 +316,7 @@ function App() {
       cache.current = undefined
     } catch {
       setBusy('')
-      setError('无法启动后台处理，请使用新版 Chrome 或 Edge。')
+      setError(tx('无法启动后台处理，请使用新版 Chrome 或 Edge。'))
       return
     }
     const stop = (keep = false) => {
@@ -329,15 +339,15 @@ function App() {
     }
     const timeout = setTimeout(() => {
       stop()
-      setError('处理超时，请尝试拆分工作表。')
+      setError(tx('处理超时，请尝试拆分工作表。'))
     }, 90000)
     cancel.current = () => {
       stop()
-      setMessage('本次操作已取消。')
+      setMessage(tx('本次操作已取消。'))
     }
     worker.onerror = () => {
       stop()
-      setError('后台读取失败，请检查文件、浏览器内存或本地运行环境。')
+      setError(tx('后台读取失败，请检查文件、浏览器内存或本地运行环境。'))
     }
     worker.onmessage = (e) => {
       if (e.data.progress) {
@@ -356,7 +366,7 @@ function App() {
       if (e.data.error)
         setError(
           (task.op === 'read'
-            ? title.replace('正在检查', '') + '「' + task.file + '」 · '
+            ? title.replace(tx('正在检查'), '') + '「' + task.file + '」 · '
             : '') + e.data.error,
         )
       else if (task.op === 'match' && e.data.compact)
@@ -365,8 +375,12 @@ function App() {
     }
     if (reuse && (task.op === 'mark' || task.op === 'generalReport')) {
       const { grids, plan, rows, ...args } = task
-      worker.postMessage({ ...args, cached: true })
-    } else worker.postMessage(task, task.op === 'read' ? [task.buffer] : [])
+      worker.postMessage({ ...args, cached: true, lang: locale() })
+    } else
+      worker.postMessage(
+        { ...task, lang: locale() },
+        task.op === 'read' ? [task.buffer] : [],
+      )
   }
   function setSlot(i: number, input?: Input) {
     const next = [...inputs]
@@ -377,15 +391,19 @@ function App() {
     landing(false)
     setSlot(i)
     if (!file.size) {
-      setError((i ? '本期' : '上期') + '文件为空，请从原系统重新导出。')
+      setError(
+        (i ? tx('本期') : tx('上期')) +
+          tx('期别分隔') +
+          tx('文件为空，请从原系统重新导出。'),
+      )
       return
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError('单份文件上限 5 MiB，请先拆分。')
+      setError(tx('单份文件上限 5 MiB，请先拆分。'))
       return
     }
     reportProgress(undefined)
-    setBusy('正在读取文件')
+    setBusy(tx('正在读取文件'))
     let cancelled = false
     cancel.current = () => {
       cancelled = true
@@ -404,7 +422,10 @@ function App() {
       if (cancelled) return
       run<Book>(
         { op: 'read', file: file.name, buffer },
-        '正在检查' + (i ? '本期' : '上期') + '文件',
+        tx('正在检查') +
+          (i ? tx('本期') : tx('上期')) +
+          tx('期别分隔') +
+          tx('文件'),
         (v) =>
           setSlot(i, {
             ...makeInput(v),
@@ -415,7 +436,7 @@ function App() {
       )
     } catch {
       setBusy('')
-      setError('不能读取该文件，请重新选择。')
+      setError(tx('不能读取该文件，请重新选择。'))
     }
   }
   function revisit() {
@@ -428,7 +449,7 @@ function App() {
     setPlan(nextPlan)
     run<Result[]>(
       { op: 'match', grids, plan: nextPlan },
-      '正在按匹配字段核对',
+      tx('正在按匹配字段核对'),
       (data) => {
         setRows(data)
         navigate(2)
@@ -439,11 +460,13 @@ function App() {
     setVerified(false)
     try {
       const data = inputs.map((item, i) => {
-        if (!item) throw Error('请选择两份文件。')
+        if (!item) throw Error(tx('请选择两份文件。'))
         try {
           return toGrid(item, general)
         } catch (e) {
-          throw Error((i ? '本期' : '上期') + ' · ' + (e as Error).message)
+          throw Error(
+            (i ? tx('本期') : tx('上期')) + ' · ' + (e as Error).message,
+          )
         }
       }) as [Grid, Grid]
       checkSize(...data, general)
@@ -459,7 +482,7 @@ function App() {
         setWarning(saved.warning)
         setGrids(data)
         navigate(1)
-        setMessage('已保留刚才的字段设置，请核实新的数据范围。')
+        setMessage(tx('已保留刚才的字段设置，请核实新的数据范围。'))
         return
       }
       previous.current = undefined
@@ -469,7 +492,7 @@ function App() {
           setPlan(industry ? industryPlan(data, industry) : guess(data))
         } catch (e) {
           setPlan(guess(data))
-          note = '未套用行业模板，已恢复列名推荐。' + (e as Error).message
+          note = tx('未套用行业模板，已恢复列名推荐。') + (e as Error).message
         }
         setGrids(data)
         navigate(1)
@@ -477,7 +500,9 @@ function App() {
           preset(undefined)
           setError(note)
         } else if (industry && !tour)
-          setMessage('已套用' + industry + '。' + specs[industry].tip)
+          setMessage(
+            tx('已套用') + tx(industry) + tx('。') + tx(specs[industry].tip),
+          )
         return
       }
       const warnings: string[] = []
@@ -487,10 +512,10 @@ function App() {
         const diff = missing(g.headers, cols)
         if (diff.length)
           warnings.push(
-            (i ? '本期' : '上期') +
-              '缺少原先的' +
-              diff.join('、') +
-              '列，请重新确认。',
+            (i ? tx('本期') : tx('上期')) +
+              tx('缺少原先的') +
+              diff.join(tx('、')) +
+              tx('列，请重新确认。'),
           )
         return restore(g.headers, cols)
       }) as [Mapping, Mapping]
@@ -506,7 +531,7 @@ function App() {
     if (!grids || !maps) return
     run<Group[]>(
       { op: 'compare', grids, maps },
-      '正在按门店核对库存',
+      tx('正在按门店核对库存'),
       (data) => {
         setGroups(data)
         setBase(data)
@@ -520,10 +545,10 @@ function App() {
     return { kind: general ? '通用' : '库存', counts, sources }
   }
   async function saveSingle(data: ArrayBuffer) {
-    setBusy('正在保存核对历史')
+    setBusy(tx('正在保存核对历史'))
     try {
       const info = details(),
-        label = info.kind + '核对'
+        label = tx(info.kind) + tx('核对')
       const title = inputs.map((x) => x!.book.file).join(' → ')
       await archiveReport(
         label,
@@ -534,9 +559,9 @@ function App() {
         }),
         info,
       )
-      setMessage('已保存摘要和完整 Excel 报告，可在核对历史中下载。')
+      setMessage(tx('已保存摘要和完整 Excel 报告，可在核对历史中下载。'))
     } catch {
-      setError('历史保存失败。请检查本机存储或直接导出。')
+      setError(tx('历史保存失败。请检查本机存储或直接导出。'))
     } finally {
       setBusy('')
     }
@@ -545,21 +570,23 @@ function App() {
     panel('')
     styleReport(l)
     resetNote()
-    setBusy('正在排版 PDF')
+    setBusy(tx('正在排版 PDF'))
     try {
       const href = saveBlob(
         prepared ?? (await pdfReport(l, details())),
-        (general ? '通用' : '库存') +
-          '核对简报_' +
+        (general ? tx('通用') : tx('库存')) +
+          tx('核对简报_') +
           new Date().toLocaleDateString('sv-SE') +
           '.pdf',
       )
       pendingDownload.current = href.slice(href.lastIndexOf('/') + 1)
       setMessage(
-        desktop ? '请选择 PDF 保存位置。' : 'PDF 已生成，请检查下载记录。',
+        desktop
+          ? tx('请选择 PDF 保存位置。')
+          : tx('PDF 已生成，请检查下载记录。'),
       )
     } catch {
-      setError('PDF 生成失败，请检查企业标识和可用内存。')
+      setError(tx('PDF 生成失败，请检查企业标识和可用内存。'))
     } finally {
       setBusy('')
     }
@@ -578,23 +605,23 @@ function App() {
         fields
           .filter((k) => maps![i][k] >= 0)
           .map((k) => roles[k] + ' = ' + grids![i].headers[maps![i][k]])
-          .join('、')
+          .join(tx('、'))
       )
     })
     sources.push(
       (activeTemplate
         ? activeTemplate.name + '（' + activeTemplate.saved + '）'
-        : '本次设置') + ' · 按物料号和门店核对件数，以本次列映射为准',
+        : tx('本次设置')) + tx(' · 按物料号和门店核对件数，以本次列映射为准'),
     )
     run<ArrayBuffer>(
       { op: 'export', groups, sources },
-      '正在生成复核报告',
+      tx('正在生成复核报告'),
       (data) => {
         if (history) return void saveSingle(data)
         exportFile(
           data,
-          '库存复核_' +
-            (totals(groups).pending ? '含待确认_' : '') +
+          tx('库存复核_') +
+            (totals(groups).pending ? tx('含待确认_') : '') +
             new Date().toISOString().slice(0, 10) +
             '.xlsx',
         )
@@ -604,13 +631,13 @@ function App() {
   function openSave(old = '') {
     setSaveError('')
     setRename(old)
-    setName(old || (active ? active + ' 副本' : '门店月末盘点'))
+    setName(old || (active ? active + tx(' 副本') : tx('门店月末盘点')))
     setModal('save')
   }
   async function save() {
     const key = name.trim()
     if (!key || rules.some((t) => t.name === key)) {
-      setSaveError('请使用未被占用的规则名称。')
+      setSaveError(tx('请使用未被占用的规则名称。'))
       return
     }
     try {
@@ -629,11 +656,11 @@ function App() {
       setModal(rename ? 'rules' : undefined)
       setMessage(
         desktop
-          ? '规则已保存到当前 Windows 账户。'
-          : '规则已保存到当前浏览器。',
+          ? tx('规则已保存到当前 Windows 账户。')
+          : tx('规则已保存到当前浏览器。'),
       )
     } catch {
-      setSaveError('保存失败，请检查浏览器的本地存储权限。')
+      setSaveError(tx('保存失败，请检查浏览器的本地存储权限。'))
     }
   }
   const sameSheet =
@@ -679,14 +706,14 @@ function App() {
         plan,
         rows,
       },
-      '正在生成标记副本',
+      tx('正在生成标记副本'),
       (data) => {
         exportFile(
           data,
           s.book.file.replace(/\.xlsx$/i, '') +
             '_' +
-            (side ? '本期' : '上期') +
-            '_差异标记.xlsx',
+            (side ? tx('本期') : tx('上期')) +
+            tx('_差异标记.xlsx'),
         )
       },
     )
@@ -695,13 +722,13 @@ function App() {
     if (!grids) return
     run<ArrayBuffer>(
       { op: 'generalReport', grids, plan, rows, sources },
-      '正在生成新旧对照表',
+      tx('正在生成新旧对照表'),
       (data) => {
         if (history) return void saveSingle(data)
         exportFile(
           data,
-          '通用核对_' +
-            (rows.some((r) => r.status === 'pending') ? '含待确认_' : '') +
+          tx('通用核对_') +
+            (rows.some((r) => r.status === 'pending') ? tx('含待确认_') : '') +
             new Date().toISOString().slice(0, 10) +
             '.xlsx',
         )
@@ -733,18 +760,20 @@ function App() {
     refreshDesk((n) => n + 1)
   }
   const title = general
-    ? ['核对两份表格', '设置匹配与对比字段', '新旧值对照'][step]
-    : ['核对两期库存', '确认匹配规则', '库存复核结果'][step]
+    ? [tx('核对两份表格'), tx('设置匹配与对比字段'), tx('新旧值对照')][step]
+    : [tx('核对两期库存'), tx('确认匹配规则'), tx('库存复核结果')][step]
   const summary = general
     ? [
-        '适用于订单、报价和人员名单。按一个或多个字段找到同一条记录。',
-        '匹配字段共同确定一条记录。默认精确比较，可按列设置清洗、数字容差和日期。',
-        '变化项并排显示，重复匹配单独待确认。导出始终包含全部分组。',
+        tx('适用于订单、报价和人员名单。按一个或多个字段找到同一条记录。'),
+        tx(
+          '匹配字段共同确定一条记录。默认精确比较，可按列设置清洗、数字容差和日期。',
+        ),
+        tx('变化项并排显示，重复匹配单独待确认。导出始终包含全部分组。'),
       ][step]
     : [
-        '按物料号和门店匹配，找出新增、移除和数量变化。',
-        '核实列的含义，避免把不同门店的同一物料配在一起。',
-        '先核实待确认项，或将清单交给仓库。导出始终包含全部记录。',
+        tx('按物料号和门店匹配，找出新增、移除和数量变化。'),
+        tx('核实列的含义，避免把不同门店的同一物料配在一起。'),
+        tx('先核实待确认项，或将清单交给仓库。导出始终包含全部记录。'),
       ][step]
   return (
     <>
@@ -889,7 +918,7 @@ function App() {
           current={
             singleLayout ?? {
               ...standard,
-              title: (general ? '通用' : '库存') + '核对报告',
+              title: (general ? tx('通用') : tx('库存')) + tx('核对报告'),
             }
           }
           close={dismiss}
@@ -908,7 +937,7 @@ function App() {
           capture={() => checkpoint!}
           stored={() => {
             dismiss()
-            setMessage('已加密保存。可在核对历史中解锁编辑。')
+            setMessage(tx('已加密保存。可在核对历史中解锁编辑。'))
           }}
           restored={(s) => {
             preset(undefined)
@@ -933,20 +962,21 @@ function App() {
             dismiss()
             setMessage(
               s.stage === 'fields'
-                ? '已恢复字段设置。请核实后继续，自动保存需重新开启。'
-                : '已解锁并重新核对。修改后可另存为新任务。',
+                ? tx('已恢复字段设置。请核实后继续，自动保存需重新开启。')
+                : tx('已解锁并重新核对。修改后可另存为新任务。'),
             )
           }}
         />
       )}
       {hub === 'save' && (
-        <Dialog title="保存到历史" close={dismiss}>
+        <Dialog title={tx('保存到历史')} close={dismiss}>
           <p>
-            在本机保存核对摘要、来源信息和完整 Excel
-            报告。报告含业务明细，未额外加密。以后可从“核对历史”下载或删除。不会保存原始工作簿。
+            {tx(
+              '在本机保存核对摘要、来源信息和完整 Excel 报告。报告含业务明细，未额外加密。以后可从“核对历史”下载或删除。不会保存原始工作簿。',
+            )}
           </p>
           <div className="buttons">
-            <button onClick={dismiss}>取消</button>
+            <button onClick={dismiss}>{tx('取消')}</button>
             <button
               className="primary"
               onClick={() => {
@@ -955,7 +985,7 @@ function App() {
                 else download(true)
               }}
             >
-              保存核对结果
+              {tx('保存核对结果')}
             </button>
           </div>
         </Dialog>
@@ -980,17 +1010,19 @@ function App() {
         <div className="title">
           <div>
             <div className="heading18">
-              <h1>{general && industry && step === 0 ? industry : title}</h1>
+              <h1>
+                {general && industry && step === 0 ? tx(industry) : title}
+              </h1>
               {general && industry && step === 0 && (
                 <button className="density18" onClick={() => preset(undefined)}>
-                  取消模板
+                  {tx('取消模板')}
                 </button>
               )}
               {step > 0 && (
                 <button
                   className="density18"
                   aria-pressed={compact}
-                  title="切换表格行距"
+                  title={tx('切换表格行距')}
                   onClick={() => {
                     density(!compact)
                     try {
@@ -1004,20 +1036,22 @@ function App() {
                   }}
                 >
                   {compact ? <Rows3 /> : <Rows4 />}
-                  {compact ? '标准行距' : '紧凑行距'}
+                  {compact ? tx('标准行距') : tx('紧凑行距')}
                 </button>
               )}
             </div>
             {!(exercise && coaching) && (
               <p>
                 {general && industry && step === 0
-                  ? specs[industry].description + ' · ' + specs[industry].tip
+                  ? tx(specs[industry].description) +
+                    ' · ' +
+                    tx(specs[industry].tip)
                   : summary}
               </p>
             )}
           </div>
           <ol>
-            {steps.map((s, i) => (
+            {steps.map(tx).map((s, i) => (
               <li
                 key={s}
                 aria-current={step === i ? 'step' : undefined}
@@ -1030,17 +1064,23 @@ function App() {
           </ol>
         </div>
         {tour && general && industry === '采购报价' && (
-          <aside className="coach27" aria-label="采购练习">
-            <strong>示例练习　{step + 1} / 3</strong>
+          <aside className="coach27" aria-label={tx('采购练习')}>
+            <strong>
+              {tx('示例练习')}　{step + 1} / 3
+            </strong>
             <span>
               {step === 0
-                ? '左侧是上期报价，右侧是本期报价。点击“确认字段”。'
+                ? tx('左侧是上期报价，右侧是本期报价。点击“确认字段”。')
                 : step === 1
-                  ? '核实供应商编码和物料编号为匹配列，单价容差为 0.01。点击“开始核对”。'
-                  : '试试筛选“变化”。按默认规则，S01 的含税单价从 11.30 调至 12.43。'}
+                  ? tx(
+                      '核实供应商编码和物料编号为匹配列，单价容差为 0.01。点击“开始核对”。',
+                    )
+                  : tx(
+                      '试试筛选“变化”。按默认规则，S01 的含税单价从 11.30 调至 12.43。',
+                    )}
             </span>
             <button className="bare" onClick={() => guideQuote(false)}>
-              结束引导
+              {tx('结束引导')}
             </button>
           </aside>
         )}
@@ -1060,10 +1100,10 @@ function App() {
         {(error || message) && (
           <div className="feedback">
             <Banner ok={!error}>
-              {error || message}
+              {systemMessage(error || message)}
               <button
                 className="bare"
-                aria-label="关闭提示"
+                aria-label={tx('关闭提示')}
                 onClick={resetNote}
               >
                 <X size={17} />
@@ -1076,19 +1116,19 @@ function App() {
           <div className="out23">
             <span>
               {draftCount
-                ? '请先提交复核草稿'
-                : '可将完整 Excel 结果保留在本机'}
+                ? tx('请先提交复核草稿')
+                : tx('可将完整 Excel 结果保留在本机')}
             </span>
             <button disabled={!!draftCount} onClick={() => panel('save')}>
               <Save />
-              保存到历史
+              {tx('保存到历史')}
             </button>
             <button disabled={!!draftCount} onClick={() => panel('lock')}>
-              保存可编辑任务
+              {tx('保存可编辑任务')}
             </button>
             <button disabled={!!draftCount} onClick={() => panel('pdf')}>
               <Download />
-              导出 PDF
+              {tx('导出 PDF')}
             </button>
           </div>
         )}
@@ -1104,7 +1144,7 @@ function App() {
               />
               {sameSheet ? (
                 <Banner>
-                  两侧选择了同一工作表。请更换一侧的工作表后再核对。
+                  {tx('两侧选择了同一工作表。请更换一侧的工作表后再核对。')}
                 </Banner>
               ) : duplicate ? (
                 <Banner>
@@ -1114,7 +1154,9 @@ function App() {
                       checked={sameConfirmed}
                       onChange={(e) => confirmSame(e.target.checked)}
                     />
-                    两份文件内容完全相同，且选择了相同的工作表。我已核实两份文件确实属于不同期别。
+                    {tx(
+                      '两份文件内容完全相同，且选择了相同的工作表。我已核实两份文件确实属于不同期别。',
+                    )}
                   </label>
                 </Banner>
               ) : (
@@ -1122,25 +1164,27 @@ function App() {
                 inputs[0]!.book.file === inputs[1]!.book.file &&
                 inputs[0]!.book !== inputs[1]!.book && (
                   <Banner>
-                    两份文件同名。请确认选取了不同期别的导出文件或工作表。
+                    {tx(
+                      '两份文件同名。请确认选取了不同期别的导出文件或工作表。',
+                    )}
                   </Banner>
                 )
               )}
               <div className="actions">
                 {general ? (
                   <span className="localtip">
-                    按列名推荐映射，可手动指定不同名称的列
+                    {tx('按列名推荐映射，可手动指定不同名称的列')}
                   </span>
                 ) : (
                   <label className="rule">
                     <Layers3 size={18} />
-                    核对规则
+                    {tx('核对规则')}
                     <select
-                      aria-label={home ? '当前库存规则' : '核对规则'}
+                      aria-label={home ? tx('当前库存规则') : tx('核对规则')}
                       value={active}
                       onChange={(e) => setActive(e.target.value)}
                     >
-                      <option value="">根据列名推荐</option>
+                      <option value="">{tx('根据列名推荐')}</option>
                       {rules.map((t) => (
                         <option key={t.name}>{t.name}</option>
                       ))}
@@ -1153,11 +1197,11 @@ function App() {
                       className="bare"
                       onClick={() => replaceBoth([undefined, undefined])}
                     >
-                      清空文件
+                      {tx('清空文件')}
                     </button>
                   )}
                   <Action disabled={!ready} onClick={next}>
-                    确认字段
+                    {tx('确认字段')}
                   </Action>
                 </div>
               </div>
@@ -1193,9 +1237,13 @@ function App() {
           {!general && step === 1 && grids && maps && (
             <>
               <div className="sources">
-                <b>{active || '根据列名推荐'}</b>
-                <span>上期　{inputs[0]!.book.file}</span>
-                <span>本期　{inputs[1]!.book.file}</span>
+                <b>{active || tx('根据列名推荐')}</b>
+                <span>
+                  {tx('上期')}　{inputs[0]!.book.file}
+                </span>
+                <span>
+                  {tx('本期')}　{inputs[1]!.book.file}
+                </span>
               </div>
               <MappingView
                 grids={grids}
@@ -1220,15 +1268,16 @@ function App() {
                       checked={verified}
                       onChange={(e) => setVerified(e.target.checked)}
                     />{' '}
-                    Excel
-                    的物料号或门店列含数字编号。我已核实原始编码，没有丢失前导零。
+                    {tx(
+                      'Excel 的物料号或门店列含数字编号。我已核实原始编码，没有丢失前导零。',
+                    )}
                   </label>
                 </Banner>
               )}
               <div className="actions">
                 <button onClick={revisit}>
                   <ArrowLeft />
-                  返回选表
+                  {tx('返回选表')}
                 </button>
                 <Action
                   onClick={compareFiles}
@@ -1236,7 +1285,7 @@ function App() {
                     !!mappingError(grids, maps) || (!!needsCheck && !verified)
                   }
                 >
-                  开始核对
+                  {tx('开始核对')}
                 </Action>
               </div>
             </>
@@ -1247,7 +1296,7 @@ function App() {
                 countDrafts={countDrafts}
                 sources={inputs.map(
                   (x, i) =>
-                    (i ? '本期' : '上期') +
+                    (i ? tx('本期') : tx('上期')) +
                     ' · ' +
                     x!.book.file +
                     ' / ' +
@@ -1266,25 +1315,25 @@ function App() {
                     onClick={() => (dirty ? setModal('back') : navigate(1))}
                   >
                     <ArrowLeft />
-                    调整字段
+                    {tx('调整字段')}
                   </button>
                   <button onClick={() => setModal('roll')}>
                     <ArrowRightLeft />
-                    沿用本期
+                    {tx('沿用本期')}
                   </button>
                   <button className="bare" onClick={() => setModal('clear')}>
                     <RotateCcw />
-                    重新选表
+                    {tx('重新选表')}
                   </button>
                 </div>
                 <div className="buttons">
                   <button onClick={() => openSave()}>
                     <Save />
-                    保存规则
+                    {tx('保存规则')}
                   </button>
                   <button className="primary" onClick={() => download()}>
                     <Download />
-                    导出报告
+                    {tx('导出报告')}
                   </button>
                 </div>
               </div>
@@ -1299,25 +1348,27 @@ function App() {
             <div>
               {general ? (
                 <>
-                  <h2>用订单示例练习</h2>
-                  <p>跟随提示，找出单价和交付状态的变化。</p>
+                  <h2>{tx('用订单示例练习')}</h2>
+                  <p>{tx('跟随提示，找出单价和交付状态的变化。')}</p>
                 </>
               ) : (
                 <>
-                  <h2>第一次使用？用库存示例练习</h2>
-                  <p>跟随提示，找出新增、移除和数量变化。</p>
+                  <h2>{tx('第一次使用？用库存示例练习')}</h2>
+                  <p>{tx('跟随提示，找出新增、移除和数量变化。')}</p>
                 </>
               )}
             </div>
             <Preview general={general} />
             <div className="buttons">
               {general ? (
-                <button onClick={() => loadSample()}>载入订单示例</button>
+                <button onClick={() => loadSample()}>
+                  {tx('载入订单示例')}
+                </button>
               ) : (
                 <>
-                  <button onClick={() => loadSample()}>载入示例</button>
+                  <button onClick={() => loadSample()}>{tx('载入示例')}</button>
                   <button className="bare" onClick={() => loadSample(true)}>
-                    试试下个月
+                    {tx('试试下个月')}
                     <ChevronRight />
                   </button>
                 </>
@@ -1330,11 +1381,11 @@ function App() {
           <span>
             {step === 0
               ? general
-                ? '每表最多 50,000 行、30 列 · 两表合计 60 万个数据单元格'
-                : '每表最多 10,000 行、30 列 · 支持多行表头'
+                ? tx('每表最多 50,000 行、30 列 · 两表合计 60 万个数据单元格')
+                : tx('每表最多 10,000 行、30 列 · 支持多行表头')
               : general
-                ? '按本次规则比较 · 关闭页面前请导出需要保留的结果'
-                : '两期按件核对 · 关闭页面前请导出需要保留的结果'}
+                ? tx('按本次规则比较 · 关闭页面前请导出需要保留的结果')
+                : tx('两期按件核对 · 关闭页面前请导出需要保留的结果')}
           </span>
         </footer>
       </main>
@@ -1343,15 +1394,19 @@ function App() {
       )}
       {modal === 'switch' && (
         <Dialog
-          title={'切换到' + (general ? '库存核对' : '通用核对') + '？'}
+          title={
+            tx('切换到') + (general ? tx('库存核对') : tx('通用核对')) + '？'
+          }
           close={() => setModal(undefined)}
         >
           <p>
-            将保留两份文件及工作表，清除当前字段设置和复核结果。已保存的规则不会改变。需要保留结果时请先导出。
-            {draftCount > 0 ? '尚未提交的草稿也会清除。' : ''}
+            {tx(
+              '将保留两份文件及工作表，清除当前字段设置和复核结果。已保存的规则不会改变。需要保留结果时请先导出。',
+            )}
+            {draftCount > 0 ? tx('尚未提交的草稿也会清除。') : ''}
           </p>
           <div className="buttons">
-            <button onClick={() => setModal(undefined)}>取消</button>
+            <button onClick={() => setModal(undefined)}>{tx('取消')}</button>
             <button
               className="primary"
               onClick={() => {
@@ -1362,16 +1417,19 @@ function App() {
                 setModal(undefined)
               }}
             >
-              保留文件并切换
+              {tx('保留文件并切换')}
             </button>
           </div>
         </Dialog>
       )}
       {modal === 'demo' && (
-        <Dialog title="用示例替换已选文件？" close={() => setModal(undefined)}>
-          <p>这会替换工作区中已选的文件。你的原文件不会被修改。</p>
+        <Dialog
+          title={tx('用示例替换已选文件？')}
+          close={() => setModal(undefined)}
+        >
+          <p>{tx('这会替换工作区中已选的文件。你的原文件不会被修改。')}</p>
           <div className="buttons">
-            <button onClick={() => setModal(undefined)}>取消</button>
+            <button onClick={() => setModal(undefined)}>{tx('取消')}</button>
             <button
               className="primary"
               onClick={() => {
@@ -1379,7 +1437,7 @@ function App() {
                 setModal(undefined)
               }}
             >
-              载入示例文件
+              {tx('载入示例文件')}
             </button>
           </div>
         </Dialog>
@@ -1408,19 +1466,21 @@ function App() {
               <LoaderCircle className="loading" />
               {progress
                 ? progress.done === progress.total
-                  ? '正在封装工作簿'
-                  : '已写入 ' +
+                  ? tx('正在封装工作簿')
+                  : tx('已写入 ') +
                     progress.done.toLocaleString() +
                     ' / ' +
                     progress.total.toLocaleString() +
-                    ' 行'
-                : '正在本机处理，请稍候'}
+                    tx(' 行')
+                : tx('正在本机处理，请稍候')}
               <button
-                hidden={busy === '正在保存核对历史' || busy === '正在排版 PDF'}
+                hidden={
+                  busy === tx('正在保存核对历史') || busy === tx('正在排版 PDF')
+                }
                 className="push"
                 onClick={() => cancel.current()}
               >
-                取消
+                {tx('取消')}
               </button>
             </div>
           </div>
@@ -1448,62 +1508,72 @@ function App() {
       )}
       {modal === 'roll' && (
         <Dialog
-          title="将本期文件作为下次的上期？"
+          title={tx('将本期文件作为下次的上期？')}
           close={() => setModal(undefined)}
         >
           <p>
-            将保留「{inputs[1]?.book.file}
-            」及当前选择的工作表。未导出的核对结果和本次人工确认会清除，请先保存所需报告。
-            {draftCount > 0 ? '尚未提交的草稿也会清除。' : ''}
+            {tx('将保留「')}
+            {inputs[1]?.book.file}
+            {tx(
+              '」及当前选择的工作表。未导出的核对结果和本次人工确认会清除，请先保存所需报告。',
+            )}
+            {draftCount > 0 ? tx('尚未提交的草稿也会清除。') : ''}
           </p>
           <div className="buttons">
-            <button onClick={() => setModal(undefined)}>取消</button>
+            <button onClick={() => setModal(undefined)}>{tx('取消')}</button>
             <button
               className="primary"
               onClick={() => {
                 replaceBoth([{ ...inputs[1]!, ack: false }, undefined])
                 setModal(undefined)
-                setMessage('已沿用上期基准。请添加新的本期文件并核对列映射。')
+                setMessage(
+                  tx('已沿用上期基准。请添加新的本期文件并核对列映射。'),
+                )
               }}
             >
-              确认换期
+              {tx('确认换期')}
             </button>
           </div>
         </Dialog>
       )}
       {modal === 'save' && (
         <Dialog
-          title={rename ? '重命名规则' : '保存本次规则'}
+          title={rename ? tx('重命名规则') : tx('保存本次规则')}
           close={() => setModal(undefined)}
         >
           <label className="ruleName">
-            规则名称
+            {tx('规则名称')}
             <input
               value={name}
               maxLength={48}
               onChange={(e) => setName(e.target.value)}
             />
           </label>
-          <p>只保留列映射，不保存本次合计和箱规。使用新名称可以保留旧版本。</p>
+          <p>
+            {tx(
+              '只保留列映射，不保存本次合计和箱规。使用新名称可以保留旧版本。',
+            )}
+          </p>
           {saveError && <Banner>{saveError}</Banner>}
           <div className="buttons">
-            <button onClick={() => setModal(undefined)}>取消</button>
+            <button onClick={() => setModal(undefined)}>{tx('取消')}</button>
             <button className="primary" onClick={save}>
-              确认保存
+              {tx('确认保存')}
             </button>
           </div>
         </Dialog>
       )}
       {(modal === 'clear' || modal === 'back') && (
-        <Dialog title="离开本次核对？" close={() => setModal(undefined)}>
-          <p>本次结果和人工确认会被清除。需要保留时，请先导出报告。</p>
+        <Dialog title={tx('离开本次核对？')} close={() => setModal(undefined)}>
+          <p>{tx('本次结果和人工确认会被清除。需要保留时，请先导出报告。')}</p>
           {draftCount > 0 && (
             <Banner>
-              还有 {draftCount} 组未提交的草稿，离开后会丢失。草稿不会写入报告。
+              {tx('还有')} {draftCount}{' '}
+              {tx('组未提交的草稿，离开后会丢失。草稿不会写入报告。')}
             </Banner>
           )}
           <div className="buttons">
-            <button onClick={() => setModal(undefined)}>取消</button>
+            <button onClick={() => setModal(undefined)}>{tx('取消')}</button>
             <button
               className="primary"
               onClick={() => {
@@ -1515,7 +1585,7 @@ function App() {
                 setModal(undefined)
               }}
             >
-              确认离开
+              {tx('确认离开')}
             </button>
           </div>
         </Dialog>

@@ -1,8 +1,9 @@
+import { msg as tx } from './i18n'
 import Papa from 'papaparse'
 import type { Sheet, Row } from './engine'
 export function parseCSV(text: string, large = false): Sheet {
   if (text.includes('\0'))
-    throw Error('文件含空字符，请另存为 CSV UTF-8 或 XLSX 后重试。')
+    throw Error(tx('文件含空字符，请另存为 CSV UTF-8 或 XLSX 后重试。'))
   const rows: Row[] = []
   let line = 1,
     last = 0
@@ -26,10 +27,10 @@ export function parseCSV(text: string, large = false): Sheet {
         res.data.some((s) => s.length > 4096)
       ) {
         error = res.errors.length
-          ? 'CSV 引号不匹配，请检查第 ' + line + ' 行。'
+          ? tx('CSV 引号不匹配，请检查第 ') + line + tx(' 行。')
           : large
-            ? '批量 CSV 最多 100,000 行数据、30 列，单元格最多 4096 字符。'
-            : '表格过大或单元格超过 4096 字符。'
+            ? tx('批量 CSV 最多 100,000 行数据、30 列，单元格最多 4096 字符。')
+            : tx('表格过大或单元格超过 4096 字符。')
         parser.abort()
         return
       }
@@ -40,12 +41,15 @@ export function parseCSV(text: string, large = false): Sheet {
     },
   })
   if (error) throw Error(error)
-  if (!rows.length) throw Error('CSV 是空文件。')
+  if (!rows.length) throw Error(tx('CSV 是空文件。'))
   return {
     name: 'CSV',
     rows,
     format: (
-      { '\t': '制表符', ',': '逗号', ';': '分号' } as Record<string, string>
+      { '\t': tx('制表符'), ',': tx('逗号'), ';': tx('分号') } as Record<
+        string,
+        string
+      >
     )[delimiter],
   }
 }

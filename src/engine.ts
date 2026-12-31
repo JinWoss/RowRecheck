@@ -1,3 +1,4 @@
+import { msg as tx, systemMessage } from './i18n'
 import { unsafeKey } from './policy'
 import { concept, fold } from './recognition'
 export type Row = {
@@ -17,23 +18,50 @@ export type Sheet = {
 export type Book = { file: string; sheets: Sheet[] }
 export type Grid = { headers: string[]; rows: Row[]; blanks: number }
 export const roles = {
-  id: '物料号',
-  store: '门店',
-  bin: '仓位',
-  qty: '数量',
-  unit: '单位',
+  get id() {
+    return tx('物料号')
+  },
+  get store() {
+    return tx('门店')
+  },
+  get bin() {
+    return tx('仓位')
+  },
+  get qty() {
+    return tx('数量')
+  },
+  get unit() {
+    return tx('单位')
+  },
 }
 export type Role = keyof typeof roles
 export const fields = Object.keys(roles) as Role[]
 export type Mapping = Record<Role, number>
 export const labels = {
-  pending: '待确认',
-  changed: '数量变化',
-  added: '新增',
-  removed: '移除',
-  same: '一致',
+  get pending() {
+    return tx('待确认')
+  },
+  get changed() {
+    return tx('数量变化')
+  },
+  get added() {
+    return tx('新增')
+  },
+  get removed() {
+    return tx('移除')
+  },
+  get same() {
+    return tx('一致')
+  },
 }
 export type Status = keyof typeof labels
+export function unitKind(unit: string) {
+  return /^(pcs?|pieces?|ea|each)$/i.test(unit)
+    ? '件'
+    : /^(cases?|ctns?|cartons?)$/i.test(unit)
+      ? '箱'
+      : unit
+}
 export type Entry = {
   line: number
   bin: string
@@ -58,6 +86,8 @@ export type Group = {
 const aliases: Record<Role, string[]> = {
   id: [
     'id',
+    'itemid',
+    'item id',
     'sku',
     '物料号',
     '物料编码',
@@ -170,13 +200,15 @@ export function detectDepth(sheet: Sheet, line: number) {
 }
 export function headersAt(sheet: Sheet, line: number, depth = 1) {
   if (!Number.isInteger(depth) || depth < 1 || depth > 4)
-    throw Error('表头应为 1 至 4 行。')
+    throw Error(tx('表头应为 1 至 4 行。'))
   const bottom = line + depth - 1
   for (const addr of sheet.merges ?? []) {
     const [a, b] = addr.split(':').map((x) => Number(x.replace(/[A-Z]/g, '')))
     if (a <= bottom && b >= line && (a < line || b > bottom || depth === 1))
       throw Error(
-        '合并区域 ' + addr + ' 涉及表头或明细。请调整表头行数或取消跨区合并。',
+        tx('合并区域 ') +
+          addr +
+          tx(' 涉及表头或明细。请调整表头行数或取消跨区合并。'),
       )
   }
   const parts = sheet.rows.filter((r) => r.line >= line && r.line <= bottom)
@@ -188,7 +220,7 @@ export function headersAt(sheet: Sheet, line: number, depth = 1) {
         (r.issues && Object.keys(r.issues).length),
     )
   )
-    throw Error('请选择有效的纯文本表头行。')
+    throw Error(tx('请选择有效的纯文本表头行。'))
   return Array.from(
     { length: Math.max(...parts.map((r) => r.values.length)) },
     (_, i) => {
@@ -217,15 +249,15 @@ export function grid(
       end <= bottom ||
       end > (sheet.rows.at(-1)?.line ?? 0))
   )
-    throw Error('截止行应在表头下方，不能超过原表最后一行。')
+    throw Error(tx('截止行应在表头下方，不能超过原表最后一行。'))
   const headers = headersAt(sheet, line, depth)
   for (const addr of sheet.merges ?? []) {
     const [a, b] = addr.split(':').map((x) => Number(x.replace(/[A-Z]/g, '')))
     if (a <= last && b > bottom)
       throw Error(
-        '合并区域 ' +
+        tx('合并区域 ') +
           addr +
-          ' 涉及明细。请设置截止行排除表尾，或取消合并并补齐各行。',
+          tx(' 涉及明细。请设置截止行排除表尾，或取消合并并补齐各行。'),
       )
   }
   const rows: Row[] = []
@@ -235,7 +267,7 @@ export function grid(
     if (r.values.some((v) => v !== '')) rows.push(r)
     else blanks++
   }
-  if (!rows.length) throw Error('表头下没有数据记录。')
+  if (!rows.length) throw Error(tx('表头下没有数据记录。'))
   if (
     rows.length > (general ? (largeCsv ? 100000 : 50000) : 10000) ||
     headers.length > 30
@@ -243,9 +275,9 @@ export function grid(
     throw Error(
       general
         ? largeCsv
-          ? '批量通用 CSV 每份最多 100,000 行数据、30 列。'
-          : '每份表最多 50,000 行数据、30 列。'
-        : '每份表最多 10,000 行数据、30 列。',
+          ? tx('批量通用 CSV 每份最多 100,000 行数据、30 列。')
+          : tx('每份表最多 50,000 行数据、30 列。')
+        : tx('每份表最多 10,000 行数据、30 列。'),
     )
   const wrong = rows.find(
     (r) =>
@@ -253,7 +285,9 @@ export function grid(
       r.values.slice(headers.length).some((v) => v !== ''),
   )
   if (wrong)
-    throw Error('第 ' + wrong.line + ' 行超出表头范围。请检查分隔符和表头行。')
+    throw Error(
+      tx('第 ') + wrong.line + tx(' 行超出表头范围。请检查分隔符和表头行。'),
+    )
   const repeated = rows.find(
     (r) =>
       headers.length > 1 &&
@@ -261,7 +295,9 @@ export function grid(
   )
   if (repeated)
     throw Error(
-      '第 ' + repeated.line + ' 行再次出现表头。请清除重复标题或拆分不同区段。',
+      tx('第 ') +
+        repeated.line +
+        tx(' 行再次出现表头。请清除重复标题或拆分不同区段。'),
     )
   return { headers, rows, blanks }
 }
@@ -269,24 +305,27 @@ export function validate(g: Grid, m: Mapping) {
   const header = g.headers.map((h) => h.toLowerCase())
   const dupe = header.find((s, i) => s && header.indexOf(s) !== i)
   if (dupe)
-    throw Error('表头重名「' + dupe + '」。请先确认含义并改成唯一列名。')
+    throw Error(
+      tx('表头重名「') + dupe + tx('」。请先确认含义并改成唯一列名。'),
+    )
   const used = new Set<number>()
   for (const key of fields) {
     if (key === 'bin' && m[key] === -1) continue
-    if (!header[m[key]]) throw Error('请指定' + roles[key] + '列。')
-    if (used.has(m[key])) throw Error('列映射重复。每列只能承担一种用途。')
+    if (!header[m[key]]) throw Error(tx('请指定') + roles[key] + tx('列。'))
+    if (used.has(m[key])) throw Error(tx('列映射重复。每列只能承担一种用途。'))
     used.add(m[key])
   }
   for (const r of g.rows) {
     for (const k of ['id', 'store'] as const) {
       const v = r.values[m[k]],
-        pos = '第 ' + r.line + ' 行的' + roles[k]
-      if (!v?.trim()) throw Error(pos + '为空，无法安全判断新增或移除。')
+        pos = tx('第 ') + r.line + tx(' 行的') + roles[k]
+      if (!v?.trim()) throw Error(pos + tx('为空，无法安全判断新增或移除。'))
       if (r.issues?.[m[k]])
-        throw Error(pos + '不是可靠文本。请核实原始编号并按文本重新导出。')
+        throw Error(pos + tx('不是可靠文本。请核实原始编号并按文本重新导出。'))
       if (unsafeKey.test(v))
-        throw Error(pos + '含不可见字符。请核实后删除隐藏字符并重新导出。')
-      if (v !== v.trim()) throw Error(pos + '含首尾空格，请核实后重新导入。')
+        throw Error(pos + tx('含不可见字符。请核实后删除隐藏字符并重新导出。'))
+      if (v !== v.trim())
+        throw Error(pos + tx('含首尾空格，请核实后重新导入。'))
     }
   }
 }
@@ -296,7 +335,7 @@ function valid(value: string) {
 function sum(rows: Entry[]) {
   if (!rows.length) return undefined
   const n = rows.reduce((a, r) => a + Number(r.qty), 0)
-  if (!Number.isSafeInteger(n)) throw Error('合计或换算超出安全范围。')
+  if (!Number.isSafeInteger(n)) throw Error(tx('合计或换算超出安全范围。'))
   return n
 }
 function finish(g: Group, before?: number, after?: number): Group {
@@ -318,10 +357,10 @@ function normalized(s: string) {
 }
 export function issueLabel(g: Group) {
   if (g.status !== 'pending')
-    return g.decision ? '已人工确认' : labels[g.status]
-  if (g.action === 'sum') return '多仓合计'
-  if (g.action === 'convert') return '箱规未知'
-  return g.category ?? '数据异常'
+    return g.decision ? tx('已人工确认') : labels[g.status]
+  if (g.action === 'sum') return tx('多仓合计')
+  if (g.action === 'convert') return tx('箱规未知')
+  return systemMessage(g.category ?? '数据异常')
 }
 function inspect(g: Group): Group {
   const rows = [...g.old, ...g.current]
@@ -329,20 +368,20 @@ function inspect(g: Group): Group {
   if (errors.length)
     return {
       ...g,
-      category: '原值异常',
+      category: tx('原值异常'),
       issue:
         errors[0].issue +
         (errors.length > 1
-          ? ' 另有 ' + (errors.length - 1) + ' 行异常，详见原行。'
+          ? tx(' 另有 ') + (errors.length - 1) + tx(' 行异常，详见原行。')
           : ''),
     }
   const many = g.old.length > 1 || g.current.length > 1
   if (many) {
-    if (rows.some((r) => r.unit !== '件'))
+    if (rows.some((r) => unitKind(r.unit) !== '件'))
       return {
         ...g,
-        category: '单位冲突',
-        issue: '重复记录含非件单位，请先统一单位。',
+        category: tx('单位冲突'),
+        issue: tx('重复记录含非件单位，请先统一单位。'),
       }
     for (const side of [g.old, g.current]) {
       if (
@@ -355,45 +394,49 @@ function inspect(g: Group): Group {
       )
         return {
           ...g,
-          category: '仓位冲突',
-          issue: '仓位为空、重复或写法相近。请检查是否重复导出，不要直接相加。',
+          category: tx('仓位冲突'),
+          issue: tx(
+            '仓位为空、重复或写法相近。请检查是否重复导出，不要直接相加。',
+          ),
         }
     }
     return {
       ...g,
       action: 'sum',
-      issue: '同一门店有多个仓位，需要确认是否为独立库存。',
+      issue: tx('同一门店有多个仓位，需要确认是否为独立库存。'),
     }
   }
-  if (rows.some((r) => r.unit !== '件')) {
+  if (rows.some((r) => unitKind(r.unit) !== '件')) {
     if (
-      rows.filter((r) => r.unit === '箱').length === 1 &&
-      rows.every((r) => ['件', '箱'].includes(r.unit))
+      rows.filter((r) => unitKind(r.unit) === '箱').length === 1 &&
+      rows.every((r) => ['件', '箱'].includes(unitKind(r.unit)))
     )
       return {
         ...g,
         action: 'convert',
-        issue: '需要包装依据才能将箱换算成件。',
+        issue: tx('需要包装依据才能将箱换算成件。'),
       }
     return {
       ...g,
-      category: '单位冲突',
-      issue: '单位未识别或两期均需换算，请按件重新导出。',
+      category: tx('单位冲突'),
+      issue: tx('单位未识别或两期均需换算，请按件重新导出。'),
     }
   }
   return finish(g, sum(g.old), sum(g.current))
 }
 export function decide(g: Group, d: Decision): Group {
-  if (!g.action || !d.reason.trim()) throw Error('请填写确认依据。')
+  if (!g.action || !d.reason.trim()) throw Error(tx('请填写确认依据。'))
   if (
     g.action === 'convert' &&
     (!Number.isSafeInteger(d.factor) || !d.factor || d.factor <= 0)
   )
-    throw Error('换算系数须为正整数。')
+    throw Error(tx('换算系数须为正整数。'))
   const convert = (side: Entry[]) =>
     sum(
       side.map((r) =>
-        r.unit === '箱' ? { ...r, qty: String(Number(r.qty) * d.factor!) } : r,
+        unitKind(r.unit) === '箱'
+          ? { ...r, qty: String(Number(r.qty) * d.factor!) }
+          : r,
       ),
     )
   return finish(
@@ -409,8 +452,8 @@ export function checkSize(a: Grid, b: Grid, general = false) {
   )
     throw Error(
       general
-        ? '通用核对两表合计最多 60 万个单元格。'
-        : '两份表合计不能超过 40 万个单元格。',
+        ? tx('通用核对两表合计最多 60 万个单元格。')
+        : tx('两份表合计不能超过 40 万个单元格。'),
     )
 }
 export function compare(a: Grid, b: Grid, ma: Mapping, mb: Mapping): Group[] {
@@ -421,7 +464,9 @@ export function compare(a: Grid, b: Grid, ma: Mapping, mb: Mapping): Group[] {
       validate(grid, m)
     } catch (e) {
       throw Error(
-        (side === 'old' ? '上期' : '本期') + ' · ' + (e as Error).message,
+        (side === 'old' ? tx('上期') : tx('本期')) +
+          ' · ' +
+          (e as Error).message,
       )
     }
     for (const r of grid.rows) {
@@ -438,23 +483,28 @@ export function compare(a: Grid, b: Grid, ma: Mapping, mb: Mapping): Group[] {
       }
       const qty = get('qty'),
         unit = get('unit')
-      const prefix = (side === 'old' ? '上期' : '本期') + '第 ' + r.line + ' 行'
+      const prefix =
+        (side === 'old' ? tx('上期') : tx('本期')) +
+        tx('期别分隔') +
+        tx('第 ') +
+        r.line +
+        (tx('行号后缀') || '. ')
       const problem = (['qty', 'unit', 'bin'] as const).find(
         (k) => r.issues?.[m[k]],
       )
       const cause = problem
         ? roles[problem] +
-          '含' +
-          r.issues![m[problem]] +
-          '，请核实并粘贴为纯值。'
+          tx('含') +
+          tx(r.issues![m[problem]]) +
+          tx('，请核实并粘贴为纯值。')
         : !qty.trim()
-          ? '缺少数量，不能按零库存处理。请补全原值。'
+          ? tx('缺少数量，不能按零库存处理。请补全原值。')
           : qty.startsWith('-')
-            ? '数量为负数。请核实退货或调整记录。'
+            ? tx('数量为负数。请核实退货或调整记录。')
             : !valid(qty)
-              ? '数量需为非负安全整数，请核实小数、空格和千分位。'
+              ? tx('数量需为非负安全整数，请核实小数、空格和千分位。')
               : !unit.trim()
-                ? '单位为空，请核实计量口径。'
+                ? tx('单位为空，请核实计量口径。')
                 : undefined
       const issue = cause ? prefix + cause : undefined
       group[side].push({ line: r.line, qty, unit, bin: get('bin'), issue })
@@ -477,17 +527,17 @@ export function compare(a: Grid, b: Grid, ma: Mapping, mb: Mapping): Group[] {
     if (!left || !right) continue
     for (const g of list) {
       const other = g.old.length ? right : left
-      g.category = '编码疑似变化'
+      g.category = tx('编码疑似变化')
       g.issue =
         '「' +
         g.id +
         ' / ' +
         g.store +
-        '」与另一期的「' +
+        tx('」与另一期的「') +
         other.id +
         ' / ' +
         other.store +
-        '」写法相近。请核实前导零、大小写或全半角，再统一源数据。'
+        tx('」写法相近。请核实前导零、大小写或全半角，再统一源数据。')
     }
   }
   return Array.from(groups.values(), (g) => (g.issue ? g : inspect(g)))
@@ -500,7 +550,7 @@ export function totals(groups: Group[]) {
 export function original(entries: Entry[]) {
   return (
     entries
-      .map((r) => (r.qty || '空') + ' ' + (r.unit || '未知单位'))
+      .map((r) => (r.qty || tx('空')) + ' ' + (r.unit || tx('未知单位')))
       .join(' + ') || '—'
   )
 }

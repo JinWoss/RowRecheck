@@ -1,0 +1,6 @@
+Order ID,Line number,Product,Unit price,Quantity,Delivery status
+PO-2401,01,Bearing 6204,28.50,60,Pending
+PO-2401,02,Seal,3.20,100,Pending
+PO-2402,01,Hex bolt,0.80,900,Delivered
+PO-2403,01,Flange,52.00,20,Pending
+PO-2404,01,Shaft,126.00,8,Shipped

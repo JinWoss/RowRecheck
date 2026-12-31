@@ -64,7 +64,7 @@ it('数万行乱序、联合键与前导零保持原匹配结果', () => {
 it('发行物保留项目 MIT 许可和第三方声明',()=>{
   expect(JSON.parse(readFileSync('package.json','utf8')).license).toBe('MIT')
   expect(readFileSync('LICENSE','utf8')).toContain('Copyright (c) 2026 RowRecheck contributors')
-  expect(readFileSync('THIRD-PARTY-NOTICES.txt','utf8')).toContain('RowRecheck 0.13.0-rc.6')
+  expect(readFileSync('THIRD-PARTY-NOTICES.txt','utf8')).toContain('RowRecheck 0.13.0-rc.7')
 })
 it('内测反馈使用本地空白表，明确禁止提供客户资料和口令', () => {
   const s = getFeedback()

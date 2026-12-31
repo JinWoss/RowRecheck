@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import { checkPlan, type Pair, type Plan } from './general'
 import { validateOptions, type Options } from './policy'
 type Field = {
@@ -32,8 +33,8 @@ export function applyRule(grids: Pair, r: Rule): Plan {
       to = grids[1].headers.indexOf(f.right)
     if (i < 0 || to < 0)
       throw Error(
-        (i < 0 ? '上期缺少「' + f.left : '本期缺少「' + f.right) +
-          '」，未套用规则。请核对表头。',
+        (i < 0 ? tx('上期缺少「') + f.left : tx('本期缺少「') + f.right) +
+          tx('」，未套用规则。请核对表头。'),
       )
     p[i] = { to, role: f.role, options: f.options }
   }
@@ -54,7 +55,7 @@ function text(s: string, n: number) {
 }
 export function decodeLibrary(raw: string): Rule[] {
   const bad = () => {
-    throw Error('规则格式无效。请使用通用规则备份，最多 100 条、500 KiB。')
+    throw Error(tx('规则格式无效。请使用通用规则备份，最多 100 条、500 KiB。'))
   }
   if (new Blob([raw]).size > 512000) bad()
   let entries: Rule[]

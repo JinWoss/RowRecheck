@@ -1,3 +1,4 @@
+import { msg as tx, systemMessage } from './i18n'
 import { ApplyIndustry } from './IndustryView'
 import { Coverage } from './Review'
 import { Jump, FocusChanges, ReviewControls } from './Workspace'
@@ -87,16 +88,16 @@ export function SelectFields({
   return (
     <>
       <div className="sources">
-        <b>请核实字段用途</b>
+        <b>{tx('请核实字段用途')}</b>
         {sources.map((s, i) => (
           <span key={i}>
-            {i ? '本期' : '上期'} · {s}
+            {i ? tx('本期') : tx('上期')} · {s}
           </span>
         ))}
       </div>
       {guided ? (
         <details className="advice24">
-          <summary>更多模板与规则</summary>
+          <summary>{tx('更多模板与规则')}</summary>
           {rules}
         </details>
       ) : (
@@ -106,11 +107,11 @@ export function SelectFields({
         <KeyRound size={17} />
         <b>
           {keys.map((i) => grids[0].headers[i]).join(' ＋ ') ||
-            '请选择匹配字段'}
+            tx('请选择匹配字段')}
         </b>
         <span>
-          匹配 {keys.length} 列　对比 {vals.length} 列　忽略{' '}
-          {plan.length - keys.length - vals.length} 列
+          {tx('匹配')} {keys.length} {tx('列 对比')} {vals.length}{' '}
+          {tx('列 忽略')} {plan.length - keys.length - vals.length} {tx('列')}
         </span>
       </div>
       <details
@@ -118,11 +119,11 @@ export function SelectFields({
         open={renamed.length > 0 || duplicates.some(Boolean)}
       >
         <summary>
-          字段建议 · {renamed.length} 组异名对应　
+          {tx('字段建议 ·')} {renamed.length} {tx('组异名对应')}　
           <span>
             {duplicates.some(Boolean)
-              ? '匹配值有重复，请检查联合匹配'
-              : '按列名和常用别名推荐'}
+              ? tx('匹配值有重复，请检查联合匹配')
+              : tx('按列名和常用别名推荐')}
           </span>
         </summary>
         {!!renamed.length && (
@@ -138,12 +139,13 @@ export function SelectFields({
         <div className="hints24">
           <div>
             <p>
-              上期 {suggested.filter((x) => x.to < 0).length}{' '}
-              列未自动对应，请核实单位、税口径和忽略列。
+              {tx('上期')} {suggested.filter((x) => x.to < 0).length}{' '}
+              {tx('列未自动对应，请核实单位、税口径和忽略列。')}
             </p>
             <p>
-              按当前匹配字段预查每表前 1,000 行原值，上期重复 {duplicates[0]}{' '}
-              行，本期重复 {duplicates[1]} 行。完整核对将应用清洗规则。
+              {tx('按当前匹配字段预查每表前 1,000 行原值，上期重复')}{' '}
+              {duplicates[0]} {tx('行，本期重复')} {duplicates[1]}{' '}
+              {tx('行。完整核对将应用清洗规则。')}
             </p>
           </div>
           <button
@@ -152,25 +154,25 @@ export function SelectFields({
               change(suggested)
             }}
           >
-            恢复推荐字段
+            {tx('恢复推荐字段')}
           </button>
         </div>
       </details>
       <div className="pairmap">
         <div className="maphead">
-          <b>上期字段</b>
-          <b>本期对应列</b>
-          <b>字段用途</b>
-          <b>列规则</b>
-          <b>两表各自首行</b>
+          <b>{tx('上期字段')}</b>
+          <b>{tx('本期对应列')}</b>
+          <b>{tx('字段用途')}</b>
+          <b>{tx('列规则')}</b>
+          <b>{tx('两表各自首行')}</b>
         </div>
         {plan.map((p, i) => {
           const h = grids[0].headers[i]
           return (
             <div key={i} className={'mapline role-' + p.role}>
-              <strong>{h || '未命名列'}</strong>
+              <strong>{h || tx('未命名列')}</strong>
               <select
-                aria-label={h + '的对应列'}
+                aria-label={h + tx('的对应列')}
                 value={p.to}
                 onChange={(e) =>
                   set(i, {
@@ -183,15 +185,15 @@ export function SelectFields({
                   })
                 }
               >
-                <option value={-1}>请选择本期列</option>
+                <option value={-1}>{tx('请选择本期列')}</option>
                 {grids[1].headers.map((x, j) => (
                   <option key={j} value={j}>
-                    {x || '未命名列'}
+                    {x || tx('未命名列')}
                   </option>
                 ))}
               </select>
               <select
-                aria-label={h + '的用途'}
+                aria-label={h + tx('的用途')}
                 value={p.role}
                 onChange={(e) =>
                   set(i, {
@@ -201,9 +203,9 @@ export function SelectFields({
                   })
                 }
               >
-                <option value="key">匹配字段</option>
-                <option value="value">对比字段</option>
-                <option value="skip">忽略</option>
+                <option value="key">{tx('匹配字段')}</option>
+                <option value="value">{tx('对比字段')}</option>
+                <option value="skip">{tx('忽略')}</option>
               </select>
               <FieldRules
                 p={p}
@@ -215,11 +217,11 @@ export function SelectFields({
                 apply={(options) => set(i, { ...p, options })}
               />
               <div className="pairpreview">
-                <span>{grids[0].rows[0].values[i] || '空白'}</span>
+                <span>{grids[0].rows[0].values[i] || tx('空白')}</span>
                 <span>
                   {p.to < 0
-                    ? '未指定'
-                    : grids[1].rows[0].values[p.to] || '空白'}
+                    ? tx('未指定')
+                    : grids[1].rows[0].values[p.to] || tx('空白')}
                 </span>
               </div>
             </div>
@@ -227,7 +229,9 @@ export function SelectFields({
         })}
       </div>
       {unused.length > 0 && (
-        <p className="notused">本期未参与核对的列　{unused.join('、')}</p>
+        <p className="notused">
+          {tx('本期未参与核对的列')}　{unused.join(tx('、'))}
+        </p>
       )}
       {issue && <Banner>{issue}</Banner>}
       {numeric && (
@@ -238,24 +242,24 @@ export function SelectFields({
               checked={ack}
               onChange={(e) => setAck(e.target.checked)}
             />{' '}
-            Excel 匹配列含数字，已核实编号未丢失前导零。
+            {tx('Excel 匹配列含数字，已核实编号未丢失前导零。')}
           </label>
         </Banner>
       )}
       <div className="actions">
         <button onClick={back}>
           <ArrowLeft />
-          返回选表
+          {tx('返回选表')}
         </button>
         <Action onClick={start} disabled={!!issue || (numeric && !ack)}>
-          开始核对
+          {tx('开始核对')}
         </Action>
       </div>
     </>
   )
 }
 function show(v?: string) {
-  return v === undefined ? '—' : v === '' ? '（空白）' : v
+  return v === undefined ? '—' : v === '' ? tx('（空白）') : v
 }
 function Inspect({
   r,
@@ -279,18 +283,19 @@ function Inspect({
   const limit = 10
   const count = Math.max(r.a.length, r.b.length)
   return (
-    <Dialog title="逐项对照" close={close}>
+    <Dialog title={tx('逐项对照')} close={close}>
       <ReviewControls index={index} total={total} go={go} />
       <h3 className="keyname">{r.key.join(' / ')}</h3>
-      {r.issue && <Banner>{r.issue}</Banner>}
+      {r.issue && <Banner>{systemMessage(r.issue)}</Banner>}
       {r.accepted?.map((i) => (
         <p className="accepted" key={i}>
-          {grids[0].headers[i]} · 规则内一致 · {describe(plan[i].options)}
+          {grids[0].headers[i]} {tx('· 规则内一致 ·')}{' '}
+          {describe(plan[i].options)}
         </p>
       ))}
       {sources.map((s, i) => (
         <p key={i}>
-          {i ? '本期' : '上期'} · {s}
+          {i ? tx('本期') : tx('上期')} · {s}
         </p>
       ))}
       {multi ? (
@@ -298,13 +303,16 @@ function Inspect({
           {[r.a, r.b].map((arr, i) => (
             <div key={i} className="candidates">
               <h3>
-                {i ? '本期' : '上期'} · {arr.length} 行
+                {i ? tx('本期') : tx('上期')} · {arr.length} {tx('行')}
               </h3>
               {arr.slice(page * limit, page * limit + limit).map((n) => {
                 const row = grids[i].rows[n]
                 return (
                   <p key={n}>
-                    <b>第 {row.line} 行</b>　
+                    <b>
+                      {tx('第')} {row.line} {tx('行号后缀')}
+                    </b>
+                    　
                     {vals
                       .map((k) => {
                         const col = i ? plan[k].to : k
@@ -327,17 +335,17 @@ function Inspect({
           <table className="inspect">
             <thead>
               <tr>
-                <th>字段</th>
+                <th>{tx('字段')}</th>
                 <th>
-                  上期
+                  {tx('上期')}
                   {r.a.length
-                    ? ' · 第 ' + grids[0].rows[r.a[0]].line + ' 行'
+                    ? tx(' · 第 ') + grids[0].rows[r.a[0]].line + tx(' 行')
                     : ''}
                 </th>
                 <th>
-                  本期
+                  {tx('本期')}
                   {r.b.length
-                    ? ' · 第 ' + grids[1].rows[r.b[0]].line + ' 行'
+                    ? tx(' · 第 ') + grids[1].rows[r.b[0]].line + tx(' 行')
                     : ''}
                 </th>
               </tr>
@@ -392,14 +400,14 @@ function Pager({
     <div className="turn">
       <button disabled={!page} onClick={() => set(page - 1)}>
         <ChevronLeft />
-        上一页
+        {tx('上一页')}
       </button>
       <Jump page={page} total={Math.ceil(count / limit)} go={set} />
       <button
         disabled={(page + 1) * limit >= count}
         onClick={() => set(page + 1)}
       >
-        下一页
+        {tx('下一页')}
         <ChevronRight />
       </button>
     </div>
@@ -463,7 +471,7 @@ export function Differences({
         <b>{keys.map((i) => grids[0].headers[i]).join(' ＋ ')}</b>
         {sources.map((s, i) => (
           <span key={i}>
-            {i ? '本期' : '上期'} · {s}
+            {i ? tx('本期') : tx('上期')} · {s}
           </span>
         ))}
       </div>
@@ -480,7 +488,7 @@ export function Differences({
               setPage(0)
             }}
           >
-            {k ? names[k as Status] : '全部'} <b>{n}</b>
+            {k ? names[k as Status] : tx('全部')} <b>{n}</b>
           </button>
         ))}
       </div>
@@ -495,8 +503,8 @@ export function Differences({
         />
         <input
           type="search"
-          aria-label="搜索匹配值"
-          placeholder="搜索匹配值…"
+          aria-label={tx('搜索匹配值')}
+          placeholder={tx('搜索匹配值…')}
           value={q}
           onChange={(e) => {
             search(e.target.value)
@@ -504,14 +512,14 @@ export function Differences({
           }}
         />
         <select
-          aria-label="筛选变化字段"
+          aria-label={tx('筛选变化字段')}
           value={field}
           onChange={(e) => {
             setField(+e.target.value)
             setPage(0)
           }}
         >
-          <option value={-1}>全部字段</option>
+          <option value={-1}>{tx('全部字段')}</option>
           {vals.map((i) => (
             <option key={i} value={i}>
               {grids[0].headers[i]}
@@ -519,9 +527,11 @@ export function Differences({
           ))}
         </select>
         <button className="bare" onClick={reset}>
-          重置筛选
+          {tx('重置筛选')}
         </button>
-        <span>显示 {filtered.length} 组</span>
+        <span>
+          {tx('显示')} {filtered.length} {tx('组')}
+        </span>
       </div>
       <div
         className="scroll diff-list"
@@ -530,11 +540,11 @@ export function Differences({
         <table>
           <thead>
             <tr>
-              <th>状态</th>
+              <th>{tx('状态')}</th>
               <th>{keys.map((i) => grids[0].headers[i]).join(' / ')}</th>
-              <th>字段　·　旧值 → 新值</th>
-              <th>源行　上期 / 本期</th>
-              <th>操作</th>
+              <th>{tx('字段 · 旧值 → 新值')}</th>
+              <th>{tx('源行 上期 / 本期')}</th>
+              <th>{tx('操作')}</th>
             </tr>
           </thead>
           <tbody>
@@ -552,11 +562,13 @@ export function Differences({
                     <b>{r.key.join(' / ')}</b>
                   </td>
                   <td>
-                    {r.issue && <p>{r.issue}</p>}
+                    {r.issue && <p>{systemMessage(r.issue)}</p>}
                     {r.accepted?.length ? (
                       <p className="accepted">
-                        规则内一致 ·{' '}
-                        {r.accepted.map((i) => grids[0].headers[i]).join('、')}
+                        {tx('规则内一致 ·')}{' '}
+                        {r.accepted
+                          .map((i) => grids[0].headers[i])
+                          .join(tx('、'))}
                       </p>
                     ) : null}
                     {r.diff.map((i) => (
@@ -576,16 +588,16 @@ export function Differences({
                       (r.status === 'same'
                         ? r.accepted?.length
                           ? ''
-                          : vals.length + ' 项一致'
+                          : vals.length + tx(' 项一致')
                         : r.status === 'added'
-                          ? '仅本期有记录'
-                          : '仅上期有记录')}
+                          ? tx('仅本期有记录')
+                          : tx('仅上期有记录'))}
                   </td>
                   <td>
                     {[r.a, r.b]
                       .map((arr, i) =>
                         arr.length > 1
-                          ? arr.length + ' 行'
+                          ? arr.length + tx(' 行')
                           : arr.length
                             ? grids[i].rows[arr[0]].line
                             : '—',
@@ -594,7 +606,7 @@ export function Differences({
                   </td>
                   <td>
                     <button className="bare" onClick={() => inspect(r)}>
-                      查看对照
+                      {tx('查看对照')}
                     </button>
                   </td>
                 </tr>
@@ -603,7 +615,7 @@ export function Differences({
           </tbody>
         </table>
         {!filtered.length && (
-          <p className="notused">没有符合条件的记录，请调整筛选。</p>
+          <p className="notused">{tx('没有符合条件的记录，请调整筛选。')}</p>
         )}
       </div>
       <Pager page={page} limit={limit} count={filtered.length} set={setPage} />
@@ -611,34 +623,36 @@ export function Differences({
         <div className="buttons">
           <button onClick={back}>
             <ArrowLeft />
-            调整字段
+            {tx('调整字段')}
           </button>
           <button className="bare" onClick={clear}>
             <RotateCcw />
-            重新选表
+            {tx('重新选表')}
           </button>
         </div>
         <div className="buttons">
           {([0, 1] as const).map((i) =>
             available[i] ? (
               <button key={i} onClick={() => mark(i)}>
-                标记{i ? '本期' : '上期'}副本
+                {tx('标记')}
+                {i ? tx('本期') : tx('上期')}
+                {tx('副本')}
               </button>
             ) : null,
           )}
           <button className="primary" onClick={download}>
             <Download />
-            导出报告
+            {tx('导出报告')}
           </button>
         </div>
       </div>
       {available.some(Boolean) && (
         <p className="legend16">
-          XLSX 副本仅标记当前工作表　
-          <i /> 变化　
-          <i /> 新增　
-          <i /> 移除　
-          <i /> 待确认　·　仅在原有记录上着色，保留原文件
+          {tx('XLSX 副本仅标记当前工作表')}　
+          <i /> {tx('变化')}　
+          <i /> {tx('新增')}　
+          <i /> {tx('移除')}　
+          <i /> {tx('待确认 · 仅在原有记录上着色，保留原文件')}
         </p>
       )}
       {detail && (

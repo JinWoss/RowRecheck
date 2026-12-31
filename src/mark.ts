@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import { DOMParser, XMLSerializer, type Element } from '@xmldom/xmldom'
 import type { Pair, Plan, Result } from './general'
 import { column, rewrite } from './zipEdit'
@@ -12,7 +13,7 @@ function decorate(xml: string) {
   const root = parse(xml),
     fills = elements(root, 'fills')[0],
     xfs = elements(root, 'cellXfs')[0]
-  if (!fills || !xfs) throw Error('工作簿样式不支持标记。')
+  if (!fills || !xfs) throw Error(tx('工作簿样式不支持标记。'))
   const originals = elements(xfs, 'xf'),
     base = elements(fills, 'fill').length
   const colors = ['FFF0A8', 'BCECDC', 'FFD4C7', 'FFDCA6']
@@ -34,7 +35,7 @@ function decorate(xml: string) {
       const k = original + '/' + tint
       if (!cache.has(k)) {
         if (!originals[original] || count >= 64000)
-          throw Error('原表样式异常或数量已到上限。')
+          throw Error(tx('原表样式异常或数量已到上限。'))
         const xf = originals[original].cloneNode(true) as Element
         xf.setAttribute('fillId', String(base + tint))
         xf.setAttribute('applyFill', '1')
@@ -71,7 +72,7 @@ export async function markBook(
       highlights.set(grids[side].rows[n].line, { cols, tint })
   }
   if (!highlights.size)
-    throw Error('这一侧没有需标记的记录。新增在本期，移除在上期。')
+    throw Error(tx('这一侧没有需标记的记录。新增在本期，移除在上期。'))
   return rewrite(raw, async (get) => {
     const sheet = elements(parse(await get('xl/workbook.xml')), 'sheet').find(
       (el) => el.getAttribute('name') === sheetName,
@@ -82,11 +83,11 @@ export async function markBook(
     ).find((el) => el.getAttribute('Id') === sheet?.getAttribute('r:id'))
     const path = rel?.getAttribute('Target')?.replace(/^\/?xl\//, '')
     if (!path || !/^worksheets\/sheet\d+\.xml$/.test(path))
-      throw Error('未找到对应工作表，已取消标记。')
+      throw Error(tx('未找到对应工作表，已取消标记。'))
     const style = decorate(await get('xl/styles.xml'))
     const xml = await get('xl/' + path)
     if (/<sheetProtection\b|<!--|<!\[CDATA\[/.test(xml))
-      throw Error('受保护或非常规工作表不支持标记，请导出报告。')
+      throw Error(tx('受保护或非常规工作表不支持标记，请导出报告。'))
     // Change only the style reference. Insert a styled blank for a cleared value.
     const changed = xml.replace(
       /<row\b[^>]*?\/>|<row\b[^>]*>[\s\S]*?<\/row>/g,
@@ -113,7 +114,7 @@ export async function markBook(
         const body = row.replace(/<c\b[^>]*>/g, (tag) => {
           const ref = tag.match(/\sr=["']([A-Z]+)(\d+)["']/)
           if (!ref || Number(ref[2]) !== line)
-            throw Error('不支持未指定行列的单元格。')
+            throw Error(tx('不支持未指定行列的单元格。'))
           const n =
             Array.from(ref[1]).reduce(
               (v, c) => v * 26 + c.charCodeAt(0) - 64,
@@ -134,7 +135,7 @@ export async function markBook(
         return body.replace('</row>', take(Infinity) + '</row>')
       },
     )
-    if (highlights.size) throw Error('部分行无法定位，已取消标记。')
+    if (highlights.size) throw Error(tx('部分行无法定位，已取消标记。'))
     return new Map([
       ['xl/styles.xml', style.serialize()],
       ['xl/' + path, changed],

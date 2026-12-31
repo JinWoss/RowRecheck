@@ -22,5 +22,3 @@ bench-results/
 *.csv
 !samples/**/*.csv
 !samples/**/*.xlsx
-!docs/rc6/练习报价_上期.csv
-!docs/rc6/练习报价_本期.csv

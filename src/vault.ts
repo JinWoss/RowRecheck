@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import type { Project } from './archive'
 import type { TaskRow } from './batch'
 import { seal, unseal, validateProject } from './backup'
@@ -19,7 +20,7 @@ export function batchSession(password: string): BatchSession {
 }
 async function derive(password: string, salt: Blob): Promise<Root> {
   if (password.length < 10 || salt.size !== 32)
-    throw Error('批次口令至少 10 个字符。')
+    throw Error(tx('批次口令至少 10 个字符。'))
   const base = await crypto.subtle.importKey(
     'raw',
     encode(password),
@@ -117,6 +118,6 @@ export async function unlockBatch(
     if (!modern) await root(session)
     return project
   } catch {
-    throw Error('批次口令不正确或批次数据已损坏。')
+    throw Error(tx('批次口令不正确或批次数据已损坏。'))
   }
 }

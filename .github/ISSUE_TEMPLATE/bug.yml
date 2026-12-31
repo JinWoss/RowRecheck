@@ -9,8 +9,8 @@ body:
   - type: input
     id: environment
     attributes:
-      label: 核表记版本、系统与浏览器 / App version, OS and browser
-      placeholder: RC6, Windows 11, Edge
+      label: 核表记版本、系统、浏览器与界面语言 / App version, OS, browser and language
+      placeholder: RC7, Windows 11, Edge, English
     validations:
       required: true
   - type: textarea

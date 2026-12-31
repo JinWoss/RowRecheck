@@ -1,3 +1,4 @@
+import { msg as tx, systemMessage, defaultTitle, locale } from './i18n'
 import { memo, useEffect, useRef, useState } from 'react'
 import {
   Search,
@@ -50,6 +51,7 @@ import {
   left,
   manual,
   modeLabel,
+  notesFor,
   paired,
   revise,
   rollup,
@@ -72,16 +74,16 @@ const basic: Mode = { kind: 'general' }
 const needsRetry = (r: TaskRow) => paired(r) && !r.out && r.retry
 function sampleFiles() {
   const csv = (name: string, records: string) =>
-    new File(['订单号,商品,单价,数量\n' + records], name + '.csv', {
+    new File([tx('订单号,商品,单价,数量\n') + records], name + '.csv', {
       type: 'text/csv',
     })
   return [
-    csv('杭州_本期', 'A1,轴承,29,10\nA2,垫片,3,15'),
-    csv('南京_2026-09', 'B1,齿轮,12,8\nB2,铜管,16,4'),
-    csv('上海_上期', 'C1,止动环,5,6'),
-    csv('杭州_上期', 'A1,轴承,28.5,10\nA3,螺丝,1,9'),
-    csv('南京_2026-10', 'B1,齿轮,12,9\nB2,铜管,16,4'),
-    csv('上海_本期', 'C1,止动环,5,8\nC1,止动环,5,2'),
+    csv(tx('杭州_本期'), tx('A1,轴承,29,10\nA2,垫片,3,15')),
+    csv(tx('南京_2026-09'), tx('B1,齿轮,12,8\nB2,铜管,16,4')),
+    csv(tx('上海_上期'), tx('C1,止动环,5,6')),
+    csv(tx('杭州_上期'), tx('A1,轴承,28.5,10\nA3,螺丝,1,9')),
+    csv(tx('南京_2026-10'), tx('B1,齿轮,12,9\nB2,铜管,16,4')),
+    csv(tx('上海_本期'), tx('C1,止动环,5,8\nC1,止动环,5,2')),
   ]
 }
 // Avoid recreating inactive selects and action handlers for every progress tick.
@@ -92,20 +94,24 @@ const RunningRow = memo(function RunningRow({
   r: TaskRow
   active: boolean
 }) {
-  const state = active ? '处理中' : rowState(r)
+  const state = active ? tx('处理中') : rowState(r)
   const n = r.out?.counts
-  const first = fileLabel(left(r)) || '缺少上期',
-    second = fileLabel(r.b) || '缺少本期'
+  const first = fileLabel(left(r)) || tx('缺少上期'),
+    second = fileLabel(r.b) || tx('缺少本期')
   return (
-    <article aria-label={'任务 ' + r.id} className="entry21">
+    <article aria-label={tx('任务 ') + r.id} className="entry21">
       <div className="grid21">
         <div>
           <strong title={first}>
             #{r.id}　{first}
           </strong>
           <small>
-            {r.unknown ? '待指定期别' : r.origin}
-            {r.attempts ? ' · 已运行 ' + r.attempts + ' 次' : ''}
+            {r.unknown
+              ? tx('待指定期别')
+              : r.origin.split(' · ').map(tx).join(' · ')}
+            {r.attempts
+              ? tx(' · 已运行 ') + r.attempts + tx('尝试次数后缀')
+              : ''}
           </small>
         </div>
         <div>
@@ -118,16 +124,17 @@ const RunningRow = memo(function RunningRow({
           </b>
           {n && (
             <small>
-              {n.changed + n.added + n.removed} 差异 · {n.pending} 待确认
+              {n.changed + n.added + n.removed} {tx('差异 ·')} {n.pending}{' '}
+              {tx('待确认')}
             </small>
           )}
         </div>
-        <div className="tools21">{active ? '核对中' : '—'}</div>
+        <div className="tools21">{active ? tx('核对中') : '—'}</div>
       </div>
       {(r.error || r.out?.warning) && (
         <p className="warn21">
           <TriangleAlert />
-          {r.error || r.out?.warning}
+          {systemMessage(r.error) || notesFor(r.out)?.warning}
         </p>
       )}
     </article>
@@ -192,7 +199,7 @@ export function Batch({
     stop = useRef(false)
   const busy = !!progress
   const cancellable =
-    progress.startsWith('正在核对') || progress === '正在生成汇总报告'
+    progress.startsWith(tx('正在核对')) || progress === tx('正在生成汇总报告')
   const dirty = rows.length > 0 && !entry
   const stats = rollup(rows)
   const modes: Mode[] = [
@@ -235,10 +242,10 @@ export function Batch({
       download.current = ''
       say(
         state === 'saved'
-          ? '汇总报告已保存。'
+          ? tx('汇总报告已保存。')
           : state === 'cancel'
-            ? '已取消保存，可再次导出。'
-            : '保存失败，请检查文件名与目录权限。',
+            ? tx('已取消保存，可再次导出。')
+            : tx('保存失败，请检查文件名与目录权限。'),
       )
     }
     window.addEventListener('rr-download', save)
@@ -254,9 +261,9 @@ export function Batch({
   function savingError(e: unknown) {
     link(undefined)
     warn(
-      '自动保存已暂停，本次改动仅在当前窗口。' +
+      tx('自动保存已暂停，本次改动仅在当前窗口。') +
         storageMessage(e) +
-        ' 可重新保存为新批次。',
+        tx(' 可重新保存为新批次。'),
     )
   }
   async function persist(
@@ -270,7 +277,7 @@ export function Batch({
   ) {
     ++opCounter.current
     activity(true)
-    mark('正在写入本机…')
+    mark(tx('正在写入本机…'))
     try {
       const saved = await checkpoint(
         { rows: next, mode: m, temporary: t, layout: l },
@@ -300,7 +307,7 @@ export function Batch({
     const go = async () => {
       ++opCounter.current
       activity(true)
-      mark('正在恢复…')
+      mark(tx('正在恢复…'))
       try {
         const key = pass ? batchSession(pass) : undefined
         const p = await restore(item, key)
@@ -325,12 +332,12 @@ export function Batch({
         view('全部')
         warn('')
         download.current = ''
-        say('已恢复保存时的文件副本和进度。完成项无需重复运行。')
+        say(tx('已恢复保存时的文件副本和进度。完成项无需重复运行。'))
       } catch (e) {
         if (item.encrypted) {
           unlock(item)
           lockWarn(storageMessage(e))
-        } else warn('恢复失败。' + storageMessage(e))
+        } else warn(tx('恢复失败。') + storageMessage(e))
       } finally {
         mark('')
         activity(false)
@@ -341,7 +348,7 @@ export function Batch({
         unlock(undefined)
         enter('')
       }
-      confirm({ text: '恢复将替换当前未保存的临时批次。继续吗？', go })
+      confirm({ text: tx('恢复将替换当前未保存的临时批次。继续吗？'), go })
     } else void go()
   }
   useEffect(() => {
@@ -357,8 +364,8 @@ export function Batch({
     download.current = href.slice(href.lastIndexOf('/') + 1)
     say(
       desktop
-        ? '正在保存，请选择文件名。'
-        : '已请求下载，请查看浏览器下载记录。',
+        ? tx('正在保存，请选择文件名。')
+        : tx('已请求下载，请查看浏览器下载记录。'),
     )
   }
   function update(next: TaskRow[], m = mode, l = layout, t = temporary) {
@@ -378,7 +385,7 @@ export function Batch({
   function add(files: File[], side: Side, example = false, skipped = 0) {
     if (busy || !files.length) return
     if (files.some((f) => !/\.(xlsx|csv)$/i.test(f.name))) {
-      say('此次未添加文件。请选择 XLSX 或 CSV。')
+      say(tx('此次未添加文件。请选择 XLSX 或 CSV。'))
       return
     }
     try {
@@ -391,10 +398,14 @@ export function Batch({
       if (example) setMode(basic)
       update(next, example ? basic : mode)
       say(
-        (skipped ? '已跳过 ' + skipped + ' 份临时、隐藏或不支持的文件。' : '') +
+        (skipped
+          ? tx('已跳过 ') + skipped + tx(' 份临时、隐藏或不支持的文件。')
+          : '') +
           (rollup(next).unpaired
-            ? '有文件尚未配对，请指定期别或手动选择另一份文件。未配对文件不会参与核对。'
-            : '请检查两侧文件和核对规则，确认后开始批量核对。'),
+            ? tx(
+                '有文件尚未配对，请指定期别或手动选择另一份文件。未配对文件不会参与核对。',
+              )
+            : tx('请检查两侧文件和核对规则，确认后开始批量核对。')),
       )
     } catch (e) {
       say((e as Error).message)
@@ -407,7 +418,7 @@ export function Batch({
         worker = workerRef.current ?? new Runner()
         workerRef.current = worker
       } catch {
-        resolve({ error: '无法启动后台处理，请检查运行环境。' })
+        resolve({ error: tx('无法启动后台处理，请检查运行环境。') })
         return
       }
       let settled = false
@@ -426,18 +437,19 @@ export function Batch({
         resolve(reply)
       }
       const timeout = setTimeout(
-        () => done({ error: '处理超时，请拆分文件后重试。' }),
+        () => done({ error: tx('处理超时，请拆分文件后重试。') }),
         120000,
       )
       worker.onmessage = (e) => done(e.data)
-      worker.onerror = () => done({ error: '处理失败，请检查文件或可用内存。' })
+      worker.onerror = () =>
+        done({ error: tx('处理失败，请检查文件或可用内存。') })
       worker.onmessageerror = () =>
-        done({ error: '无法读取后台结果，请重试。' })
+        done({ error: tx('无法读取后台结果，请重试。') })
       cancel.current = () => done({ cancelled: true })
       try {
-        worker.postMessage(data)
+        worker.postMessage({ ...data, lang: locale() })
       } catch {
-        done({ error: '无法读取文件，请替换后重试。' })
+        done({ error: tx('无法读取文件，请替换后重试。') })
       }
     })
   }
@@ -459,13 +471,13 @@ export function Batch({
     meter({ done: 0, total: queue.length, ms: 0 })
     try {
       for (const [i, r] of queue.entries()) {
-        mark('正在核对 ' + (i + 1) + ' / ' + queue.length)
+        mark(tx('正在核对 ') + (i + 1) + ' / ' + queue.length)
         highlight(r.id)
         const reply = await request({
           row: { ...r, out: undefined, meta: undefined },
         })
         if (reply.cancelled) {
-          say('已停止，已完成的结果保留。可继续剩余任务。')
+          say(tx('已停止，已完成的结果保留。可继续剩余任务。'))
           return
         }
         const used = rollup(next)
@@ -474,8 +486,9 @@ export function Batch({
           (reply.out.lines + used.lines > 1048575 ||
             reply.out.detail.size + used.bytes > 192 * 1024 * 1024)
         ) {
-          reply.error =
-            '超出本批明细容量。请先导出当前结果，将本对文件另起一批。'
+          reply.error = tx(
+            '超出本批明细容量。请先导出当前结果，将本对文件另起一批。',
+          )
           reply.out = undefined
         }
         processed++
@@ -524,12 +537,12 @@ export function Batch({
             link(prior)
           } catch (e) {
             savingError(e)
-            say('保存失败，任务已暂停。')
+            say(tx('保存失败，任务已暂停。'))
             return
           }
         }
         if (stop.current) {
-          say('已停止，已完成的结果保留。可继续剩余任务。')
+          say(tx('已停止，已完成的结果保留。可继续剩余任务。'))
           return
         }
       }
@@ -540,16 +553,16 @@ export function Batch({
       })
       const s = rollup(next)
       say(
-        '已完成 ' +
+        tx('已完成 ') +
           s.completed +
-          ' 对，失败 ' +
+          tx(' 对，失败 ') +
           s.failed +
-          ' 对，未配对 ' +
+          tx(' 对，未配对 ') +
           s.unpaired +
-          ' 份。' +
+          tx(' 份。') +
           (s.failed
-            ? '请检查失败原因，修改设置或替换文件后重试。'
-            : '可导出汇总报告。'),
+            ? tx('请检查失败原因，修改设置或替换文件后重试。')
+            : tx('可导出汇总报告。')),
       )
     } finally {
       mark('')
@@ -561,24 +574,29 @@ export function Batch({
   }
   async function print(prepared?: Blob) {
     activity(true)
-    mark('正在生成 PDF…')
+    mark(tx('正在生成 PDF…'))
     try {
       const blob = prepared ?? (await pdfReport(layout, rows))
       const name =
-        '核表记_批量简报' +
-        (stats.completed !== rows.length ? '_未全部完成' : '') +
+        tx('核表记_批量简报') +
+        (stats.completed !== rows.length ? tx('_未全部完成') : '') +
         '_' +
         new Date().toLocaleDateString('sv-SE') +
         '.pdf'
       if (entry && !entry.encrypted)
         try {
-          await archiveReport(entry.name, name, layout.title, blob)
+          await archiveReport(
+            entry.name,
+            name,
+            defaultTitle(layout.title),
+            blob,
+          )
         } catch (e) {
-          warn('报告未归档。' + storageMessage(e))
+          warn(tx('报告未归档。') + storageMessage(e))
         }
       deliver(blob, name)
     } catch {
-      say('PDF 生成失败，请检查标识和内存。')
+      say(tx('PDF 生成失败，请检查标识和内存。'))
     } finally {
       mark('')
       activity(false)
@@ -587,7 +605,7 @@ export function Batch({
   async function report() {
     ++opCounter.current
     activity(true)
-    mark('正在生成汇总报告')
+    mark(tx('正在生成汇总报告'))
     say('')
     try {
       const { file, cancelled, error } = await request({
@@ -598,7 +616,7 @@ export function Batch({
         layout,
       })
       if (!file) {
-        say(cancelled ? '已取消导出。' : error || '导出失败。')
+        say(cancelled ? tx('已取消导出。') : error || tx('导出失败。'))
         return
       }
       const csv = layout.format === 'csv'
@@ -608,27 +626,32 @@ export function Batch({
           : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       })
       const name =
-        '核表记_批量汇总' +
+        tx('核表记_批量汇总') +
         (entry
           ? '_' +
             entry.name.replace(/[\\/:*?"<>|\u0000-\u001F]/g, '_').slice(0, 36)
           : '') +
-        (layout.format === 'brief' ? '_简报' : csv ? '_任务清单' : '') +
-        (stats.completed !== rows.length ? '_未全部完成' : '') +
+        (layout.format === 'brief' ? tx('_简报') : csv ? tx('_任务清单') : '') +
+        (stats.completed !== rows.length ? tx('_未全部完成') : '') +
         '_' +
         new Date().toLocaleDateString('sv-SE') +
         (csv ? '.csv' : '.xlsx')
       if (entry && !entry.encrypted) {
-        mark('正在归档报告…')
+        mark(tx('正在归档报告…'))
         try {
-          await archiveReport(entry.name, name, layout.title, blob)
+          await archiveReport(
+            entry.name,
+            name,
+            defaultTitle(layout.title),
+            blob,
+          )
         } catch (e) {
-          warn('报告未归档，请保留下载文件。' + storageMessage(e))
+          warn(tx('报告未归档，请保留下载文件。') + storageMessage(e))
         }
       }
       deliver(blob, name)
     } catch {
-      say('导出失败，请检查磁盘空间。')
+      say(tx('导出失败，请检查磁盘空间。'))
     } finally {
       activity(false)
       mark('')
@@ -640,7 +663,7 @@ export function Batch({
   const needle = query.trim().toLowerCase()
   const list = rows.filter(
     (r) =>
-      (filter === '全部' || rowState(r) === filter) &&
+      (filter === '全部' || rowState(r) === tx(filter)) &&
       (!needle ||
         [
           '#' + r.id,
@@ -668,32 +691,34 @@ export function Batch({
     }
     if (rows.some((r) => r.out && JSON.stringify(r.mode) !== JSON.stringify(m)))
       confirm({
-        text: '统一套用将覆盖各任务的单独规则。规则有变化的任务需要重新核对。',
+        text: tx(
+          '统一套用将覆盖各任务的单独规则。规则有变化的任务需要重新核对。',
+        ),
         go,
       })
     else go()
   }
   async function importMode(file: File) {
     try {
-      if (file.size > 512000) throw Error('规则文件超过 500 KiB。')
+      if (file.size > 512000) throw Error(tx('规则文件超过 500 KiB。'))
       const ticket = ++opCounter.current
       const raw = await file.text()
       if (ticket !== opCounter.current) return
       const choices: Mode[] = raw.trimStart().startsWith('[')
         ? decodeLibrary(raw).map((rule) => ({ kind: 'general', rule }))
         : decodeRules(raw, []).map((rule) => ({ kind: 'inventory', rule }))
-      if (!choices.length) throw Error('规则文件为空。')
+      if (!choices.length) throw Error(tx('规则文件为空。'))
       temp(choices)
       if (choices.length === 1) changeMode(choices[0], choices)
       else if (entry)
         void persist(rows, entry.name, entry, mode, layout, choices)
       say(
-        '已临时载入 ' +
+        tx('已临时载入 ') +
           choices.length +
-          ' 条规则。请核实统一规则，未改写本地规则库。',
+          tx(' 条规则。请核实统一规则，未改写本地规则库。'),
       )
     } catch (e) {
-      say(e instanceof Error ? e.message : '规则读取失败。')
+      say(e instanceof Error ? e.message : tx('规则读取失败。'))
     }
   }
   const count = rows.length - stats.unpaired
@@ -704,8 +729,8 @@ export function Batch({
     >
       <header>
         <div>
-          <h1>批量核对</h1>
-          <p>先检查上期与本期的配对，再统一核对并导出差异。</p>
+          <h1>{tx('批量核对')}</h1>
+          <p>{tx('先检查上期与本期的配对，再统一核对并导出差异。')}</p>
         </div>
         {rows.length ? (
           <button
@@ -713,8 +738,8 @@ export function Batch({
             onClick={() =>
               confirm({
                 text: entry
-                  ? '关闭当前批次？已保存的进度可在历史中恢复。'
-                  : '清空本次文件与结果？请先导出需要保留的报告。',
+                  ? tx('关闭当前批次？已保存的进度可在历史中恢复。')
+                  : tx('清空本次文件与结果？请先导出需要保留的报告。'),
                 go: () => {
                   setMode(basic)
                   temp([])
@@ -724,7 +749,7 @@ export function Batch({
             }
           >
             <Trash2 />
-            {entry ? '关闭批次' : '清空批次'}
+            {entry ? tx('关闭批次') : tx('清空批次')}
           </button>
         ) : (
           <button
@@ -732,7 +757,7 @@ export function Batch({
             onClick={() => add(sampleFiles(), 'unknown', true)}
           >
             <Files />
-            载入批量示例
+            {tx('载入批量示例')}
           </button>
         )}
       </header>
@@ -740,12 +765,12 @@ export function Batch({
         <div className="badge22">
           <HardDrive />
           <div>
-            <strong title={entry?.name}>{entry?.name || '临时批次'}</strong>
+            <strong title={entry?.name}>{entry?.name || tx('临时批次')}</strong>
             <small>
               {entry
-                ? (entry.encrypted ? '已加密 · ' : '已保存 · ') +
+                ? (entry.encrypted ? tx('已加密 · ') : tx('已保存 · ')) +
                   localTime(entry.updated)
-                : '关闭后清除'}
+                : tx('关闭后清除')}
               　·　{formats[layout.format]}
             </small>
           </div>
@@ -753,7 +778,7 @@ export function Batch({
         <div>
           <label
             className="low26"
-            title="最多处理两对文件后释放解析进程，可能增加耗时"
+            title={tx('最多处理两对文件后释放解析进程，可能增加耗时')}
           >
             <input
               type="checkbox"
@@ -761,19 +786,19 @@ export function Batch({
               disabled={busy}
               onChange={(e) => low(e.target.checked)}
             />
-            低内存模式
+            {tx('低内存模式')}
           </label>
           <button disabled={busy || !rows.length} onClick={() => pane('save')}>
             <Archive />
-            {entry ? '另存批次' : '保存批次'}
+            {entry ? tx('另存批次') : tx('保存批次')}
           </button>
           <button disabled={busy} onClick={() => pane('history')}>
             <History />
-            历史与报告
+            {tx('历史与报告')}
           </button>
           <button disabled={busy} onClick={() => pane('layout')}>
             <PanelsTopLeft />
-            报告模板
+            {tx('报告模板')}
           </button>
         </div>
       </div>
@@ -801,11 +826,14 @@ export function Batch({
           <FolderInput className="folder21" />
           <div>
             <h2>
-              {rows.length ? '继续添加文件' : '拖入多份 Excel 或 CSV 文件'}
+              {rows.length
+                ? tx('继续添加文件')
+                : tx('拖入多份 Excel 或 CSV 文件')}
             </h2>
             <p>
-              按文件名或子目录的期别、年月配对。每批最多 100 份，每份 5
-              MiB。通用 CSV 每份最多 10 万行，两表合计 60 万格。
+              {tx(
+                '按文件名或子目录的期别、年月配对。每批最多 100 份，每份 5 MiB。通用 CSV 每份最多 10 万行，两表合计 60 万格。',
+              )}
             </p>
           </div>
           <input
@@ -814,7 +842,7 @@ export function Batch({
             type="file"
             multiple
             accept=".csv,.xlsx"
-            aria-label="自动配对文件"
+            aria-label={tx('自动配对文件')}
             onChange={(e) => {
               add(Array.from(e.target.files ?? []), 'unknown')
               e.target.value = ''
@@ -826,13 +854,13 @@ export function Batch({
             onClick={() => picker.current?.click()}
           >
             <FilePlus2 />
-            选择多份文件
+            {tx('选择多份文件')}
           </button>
           <input
             type="file"
             multiple
             hidden
-            aria-label="导入文件夹"
+            aria-label={tx('导入文件夹')}
             ref={(el) => {
               folder.current = el
               el?.setAttribute('webkitdirectory', '')
@@ -841,27 +869,30 @@ export function Batch({
               const all = Array.from(e.target.files ?? []),
                 files = folderFiles(all)
               if (all.length && !files.length)
-                say('文件夹中没有可导入的 XLSX 或 CSV 文件。')
+                say(tx('文件夹中没有可导入的 XLSX 或 CSV 文件。'))
               else add(files, 'unknown', false, all.length - files.length)
               e.target.value = ''
             }}
           />
           <button disabled={busy} onClick={() => folder.current?.click()}>
             <FolderOpen />
-            选择文件夹
+            {tx('选择文件夹')}
           </button>
         </div>
         <div className="config21">
           <div>
-            <span>同名文件分期添加</span>
+            <span>{tx('同名文件分期添加')}</span>
             {(['a', 'b'] as const).map((k) => (
               <label key={k} className="replace21">
-                添加{k === 'a' ? '上期' : '本期'}
+                {tx('添加')}
+                {k === 'a' ? tx('上期') : tx('本期')}
                 <input
                   disabled={busy}
                   multiple
                   type="file"
-                  aria-label={'添加' + (k === 'a' ? '上期' : '本期')}
+                  aria-label={
+                    tx('添加') + (k === 'a' ? tx('上期') : tx('本期'))
+                  }
                   accept=".xlsx,.csv"
                   onChange={(e) => {
                     add(Array.from(e.target.files ?? []), k)
@@ -872,9 +903,9 @@ export function Batch({
             ))}
           </div>
           <div>
-            <span>统一规则</span>
+            <span>{tx('统一规则')}</span>
             <Modes
-              label="统一规则"
+              label={tx('统一规则')}
               disabled={busy}
               value={mode}
               modes={modes}
@@ -883,13 +914,16 @@ export function Batch({
               }}
             />
             <button disabled={busy} onClick={() => changeMode(mode)}>
-              套用全部
+              {tx('套用全部')}
             </button>
-            <label title="载入单类规则 JSON，仅本次使用" className="replace21">
-              载入规则
+            <label
+              title={tx('载入单类规则 JSON，仅本次使用')}
+              className="replace21"
+            >
+              {tx('载入规则')}
               <input
                 type="file"
-                aria-label="载入批量规则"
+                aria-label={tx('载入批量规则')}
                 disabled={busy}
                 accept=".json"
                 onChange={(e) => {
@@ -902,42 +936,50 @@ export function Batch({
           </div>
         </div>
         {storageError && (
-          <p className="warn21">通用规则读取失败，请检查本机存储权限。</p>
+          <p className="warn21">
+            {tx('通用规则读取失败，请检查本机存储权限。')}
+          </p>
         )}
         {!rows.length ? (
           <div className="example21">
-            <h3>文件如何配对</h3>
-            {['杭州仓_上期.xlsx', '南京仓_2026-09.xlsx'].map((name, i) => (
-              <div key={i}>
-                <span>{name}</span>
-                <ArrowRight />
-                <span>{i ? '南京仓_2026-10.xlsx' : '杭州仓_本期.xlsx'}</span>
-                <small>
-                  <CheckCircle2 />
-                  {i ? '日期匹配' : '名称匹配'}
-                </small>
-              </div>
-            ))}
+            <h3>{tx('文件如何配对')}</h3>
+            {[tx('杭州仓_上期.xlsx'), tx('南京仓_2026-09.xlsx')].map(
+              (name, i) => (
+                <div key={i}>
+                  <span>{name}</span>
+                  <ArrowRight />
+                  <span>
+                    {i ? tx('南京仓_2026-10.xlsx') : tx('杭州仓_本期.xlsx')}
+                  </span>
+                  <small>
+                    <CheckCircle2 />
+                    {i ? tx('日期匹配') : tx('名称匹配')}
+                  </small>
+                </div>
+              ),
+            )}
             <p>
-              缺少期别或名称冲突时可手动指定。通用规则按常见编号匹配，已保存的通用、库存规则均可选。
+              {tx(
+                '缺少期别或名称冲突时可手动指定。通用规则按常见编号匹配，已保存的通用、库存规则均可选。',
+              )}
             </p>
           </div>
         ) : (
           <>
             <div className="metrics21">
               {[
-                ['已配对', count + ' 对'],
-                ['已完成', stats.completed + ' 对'],
-                ['失败', stats.failed + ' 对'],
-                ['未配对', stats.unpaired + ' 份'],
+                [tx('已配对'), count + tx(' 对')],
+                [tx('已完成'), stats.completed + tx(' 对')],
+                [tx('失败'), stats.failed + tx(' 对')],
+                [tx('未配对'), stats.unpaired + tx(' 份')],
                 [
-                  '差异',
+                  tx('差异'),
                   stats.counts.changed +
                     stats.counts.added +
                     stats.counts.removed +
-                    ' 组',
+                    tx(' 组'),
                 ],
-                ['待确认', stats.counts.pending + ' 组'],
+                [tx('待确认'), stats.counts.pending + tx(' 组')],
               ].map(([k, n]) => (
                 <div key={k}>
                   {k}
@@ -952,7 +994,7 @@ export function Batch({
                   aria-pressed={filter === k}
                   onClick={() => view(k)}
                 >
-                  {k}{' '}
+                  {tx(k)}{' '}
                   {
                     [
                       rows.length,
@@ -967,9 +1009,9 @@ export function Batch({
               <label className="find28">
                 <Search size={16} />
                 <input
-                  aria-label="搜索批量任务"
+                  aria-label={tx('搜索批量任务')}
                   type="search"
-                  placeholder="搜索文件、规则或错误"
+                  placeholder={tx('搜索文件、规则或错误')}
                   value={query}
                   onChange={(e) => search(e.target.value)}
                 />
@@ -979,10 +1021,14 @@ export function Batch({
               <div className="narrow28">
                 <span>
                   {list.length
-                    ? '显示 ' + list.length + ' / ' + rows.length + ' 项'
-                    : '没有匹配的任务'}
+                    ? tx('显示 ') +
+                      list.length +
+                      ' / ' +
+                      rows.length +
+                      tx(' 项')
+                    : tx('没有匹配的任务')}
                 </span>
-                <small>筛选只影响显示，核对与导出范围不变</small>
+                <small>{tx('筛选只影响显示，核对与导出范围不变')}</small>
                 <button
                   className="bare"
                   onClick={() => {
@@ -990,17 +1036,17 @@ export function Batch({
                     view('全部')
                   }}
                 >
-                  重置筛选
+                  {tx('重置筛选')}
                 </button>
               </div>
             )}
             <div className="queue21">
               <div className="grid21 head21">
-                <span>任务 / 上期</span>
-                <span>本期</span>
-                <span>规则</span>
-                <span>状态</span>
-                <span>操作</span>
+                <span>{tx('任务 / 上期')}</span>
+                <span>{tx('本期')}</span>
+                <span>{tx('规则')}</span>
+                <span>{tx('状态')}</span>
+                <span>{tx('操作')}</span>
               </div>
 
               {list.map((r) => {
@@ -1009,35 +1055,37 @@ export function Batch({
                     <RunningRow key={r.id} r={r} active={current === r.id} />
                   )
                 const choices = rows.filter((x) => x !== r && !x.a)
-                const state = current === r.id ? '处理中' : rowState(r)
+                const state = current === r.id ? tx('处理中') : rowState(r)
                 const n = r.out?.counts
                 return (
                   <article
                     key={r.id}
-                    aria-label={'任务 ' + r.id}
+                    aria-label={tx('任务 ') + r.id}
                     className="entry21"
                   >
                     <div className="grid21">
                       <div>
                         <strong title={fileLabel(left(r))}>
-                          #{r.id}　{fileLabel(left(r)) || '缺少上期'}
+                          #{r.id}　{fileLabel(left(r)) || tx('缺少上期')}
                         </strong>
                         <small>
                           {r.unknown
-                            ? '待指定期别'
+                            ? tx('待指定期别')
                             : paired(r)
-                              ? r.origin
+                              ? r.origin.split(' · ').map(tx).join(' · ')
                               : r.a
-                                ? '上期待配对'
-                                : '本期待配对'}
-                          {r.attempts ? ' · 已运行 ' + r.attempts + ' 次' : ''}
+                                ? tx('上期待配对')
+                                : tx('本期待配对')}
+                          {r.attempts
+                            ? tx(' · 已运行 ') + r.attempts + tx('尝试次数后缀')
+                            : ''}
                         </small>
                       </div>
                       <div>
                         {left(r) ? (
                           <select
                             value={r.b?.id ?? 0}
-                            aria-label={'任务 ' + r.id + ' 本期文件'}
+                            aria-label={tx('任务 ') + r.id + tx(' 本期文件')}
                             disabled={busy}
                             title={fileLabel(r.b)}
                             onChange={(e) => {
@@ -1045,14 +1093,16 @@ export function Batch({
                                 go = () => update(manual(rows, r.id, other))
                               if (r.out)
                                 confirm({
-                                  text: '更换文件将清除本对结果与范围设置。',
+                                  text: tx(
+                                    '更换文件将清除本对结果与范围设置。',
+                                  ),
                                   go,
                                 })
                               else go()
                             }}
                           >
                             <option value={0}>
-                              {r.b ? '取消配对' : '手动选择本期'}
+                              {r.b ? tx('取消配对') : tx('手动选择本期')}
                             </option>
                             {r.b && (
                               <option value={r.b.id}>{fileLabel(r.b)}</option>
@@ -1086,7 +1136,7 @@ export function Batch({
                               )
                             }
                           >
-                            设为上期
+                            {tx('设为上期')}
                           </button>
                         )}
                         {!paired(r) && (
@@ -1110,10 +1160,10 @@ export function Batch({
                             }}
                           >
                             {r.b
-                              ? '改为上期'
+                              ? tx('改为上期')
                               : r.unknown
-                                ? '设为本期'
-                                : '改为本期'}
+                                ? tx('设为本期')
+                                : tx('改为本期')}
                           </button>
                         )}
                       </div>
@@ -1124,8 +1174,8 @@ export function Batch({
                         </b>
                         {n && (
                           <small>
-                            {n.changed + n.added + n.removed} 差异 · {n.pending}{' '}
-                            待确认
+                            {n.changed + n.added + n.removed} {tx('差异 ·')}{' '}
+                            {n.pending} {tx('待确认')}
                           </small>
                         )}
                       </div>
@@ -1136,21 +1186,21 @@ export function Batch({
                             disabled={busy}
                             onClick={() => show({ id: r.id, inspect: true })}
                           >
-                            详情
+                            {tx('详情')}
                             <ChevronRight />
                           </button>
                         )}
                         {needsRetry(r) && (
                           <button disabled={busy} onClick={() => run([r])}>
-                            重试
+                            {tx('重试')}
                           </button>
                         )}
                         {!r.unknown && (
                           <button
                             className="icon21"
                             disabled={busy}
-                            title="设置与替换"
-                            aria-label={'设置任务 ' + r.id}
+                            title={tx('设置与替换')}
+                            aria-label={tx('设置任务 ') + r.id}
                             onClick={() => show({ id: r.id, inspect: false })}
                           >
                             <Settings2 />
@@ -1159,16 +1209,18 @@ export function Batch({
                         <button
                           className="icon21"
                           disabled={busy}
-                          title="移除任务"
-                          aria-label={'移除任务 ' + r.id}
+                          title={tx('移除任务')}
+                          aria-label={tx('移除任务 ') + r.id}
                           onClick={() =>
                             confirm({
                               text:
                                 entry && rows.length === 1
-                                  ? '这是最后一个任务。关闭当前批次并保留历史副本？如需彻底删除，请前往历史与报告。'
-                                  : '从本批次移除任务 #' +
+                                  ? tx(
+                                      '这是最后一个任务。关闭当前批次并保留历史副本？如需彻底删除，请前往历史与报告。',
+                                    )
+                                  : tx('从本批次移除任务 #') +
                                     r.id +
-                                    ' 及其文件？原文件不会被修改。',
+                                    tx(' 及其文件？原文件不会被修改。'),
                               go: () => update(rows.filter((x) => x !== r)),
                             })
                           }
@@ -1180,7 +1232,7 @@ export function Batch({
                     {(r.error || r.out?.warning) && (
                       <p className="warn21">
                         <TriangleAlert />
-                        {r.error || r.out?.warning}
+                        {systemMessage(r.error) || notesFor(r.out)?.warning}
                       </p>
                     )}
                   </article>
@@ -1197,15 +1249,17 @@ export function Batch({
             {runMeter && (
               <span className="meter28">
                 <progress
-                  aria-label="批量核对进度"
+                  aria-label={tx('批量核对进度')}
                   max={runMeter.total}
                   value={runMeter.done}
                 />
                 <strong>
-                  本轮 {runMeter.done} / {runMeter.total} 对
+                  {tx('本轮')} {runMeter.done} / {runMeter.total} {tx('对')}
                 </strong>
                 {runMeter.done > 0 && (
-                  <small>{(runMeter.ms / 1000).toFixed(1)} 秒</small>
+                  <small>
+                    {(runMeter.ms / 1000).toFixed(1)} {tx('秒')}
+                  </small>
                 )}
               </span>
             )}
@@ -1213,9 +1267,9 @@ export function Batch({
               note ||
               (entry
                 ? entry.encrypted
-                  ? '已开启加密 · 导出文件为明文，不另存报告历史。'
-                  : '进度自动保存，可在历史中恢复。'
-                : '仅运行已配对的任务，关闭前请导出报告。')}
+                  ? tx('已开启加密 · 导出文件为明文，不另存报告历史。')
+                  : tx('进度自动保存，可在历史中恢复。')
+                : tx('仅运行已配对的任务，关闭前请导出报告。'))}
           </span>
           {busy ? (
             <button
@@ -1226,7 +1280,7 @@ export function Batch({
               }}
             >
               <LoaderCircle className="loading" />
-              {cancellable ? '停止' : '请稍候'}
+              {cancellable ? tx('停止') : tx('请稍候')}
               {cancellable && <Square />}
             </button>
           ) : (
@@ -1234,7 +1288,7 @@ export function Batch({
               {!!retries.length && (
                 <button onClick={() => run(retries)}>
                   <RefreshCw />
-                  重试失败项
+                  {tx('重试失败项')}
                 </button>
               )}
               {(stats.waiting > 0 || (!stats.completed && !stats.failed)) && (
@@ -1246,13 +1300,15 @@ export function Batch({
                   }
                 >
                   <Play />
-                  {stats.completed ? '继续核对' : '开始批量核对'}
+                  {stats.completed ? tx('继续核对') : tx('开始批量核对')}
                 </button>
               )}
               {stats.completed + stats.failed > 0 && (
                 <>
-                  <button onClick={() => pane('preview')}>打印预览</button>
-                  <button onClick={() => print()}>导出 PDF</button>
+                  <button onClick={() => pane('preview')}>
+                    {tx('打印预览')}
+                  </button>
+                  <button onClick={() => print()}>{tx('导出 PDF')}</button>
                 </>
               )}
               {stats.completed + stats.failed > 0 && (
@@ -1261,7 +1317,7 @@ export function Batch({
                   onClick={report}
                 >
                   <Download />
-                  导出汇总报告
+                  {tx('导出汇总报告')}
                 </button>
               )}
             </div>
@@ -1270,7 +1326,7 @@ export function Batch({
       )}
       {locked && (
         <Dialog
-          title="恢复加密批次"
+          title={tx('恢复加密批次')}
           close={() => {
             if (!busy) {
               unlock(undefined)
@@ -1287,7 +1343,7 @@ export function Batch({
           >
             <strong>{locked.name}</strong>
             <label>
-              批次口令
+              {tx('批次口令')}
               <input
                 autoFocus
                 type="password"
@@ -1307,10 +1363,10 @@ export function Batch({
                   enter('')
                 }}
               >
-                取消
+                {tx('取消')}
               </button>
               <button disabled={!password || busy} className="primary">
-                {busy ? '正在解锁…' : '解锁批次'}
+                {busy ? tx('正在解锁…') : tx('解锁批次')}
               </button>
             </div>
           </form>
@@ -1347,7 +1403,7 @@ export function Batch({
           detach={(id) => {
             if (id === entry?.id) {
               link(undefined)
-              say('已删除保存副本。当前窗口保留临时批次。')
+              say(tx('已删除保存副本。当前窗口保留临时批次。'))
             }
           }}
         />
@@ -1365,13 +1421,13 @@ export function Batch({
       )}
       {panel === 'layout' && (
         <Templates
-          current={layout}
+          current={{ ...layout, title: defaultTitle(layout.title) }}
           close={() => pane('')}
           apply={(l) => {
             design(l)
             pane('')
             if (entry) void persist(rows, entry.name, entry, mode, l)
-            say('已应用 ' + formats[l.format])
+            say(tx('已应用 ') + formats[l.format])
           }}
         />
       )}
@@ -1385,10 +1441,10 @@ export function Batch({
         />
       )}
       {ask && (
-        <Dialog title="确认操作" close={() => confirm(undefined)}>
+        <Dialog title={tx('确认操作')} close={() => confirm(undefined)}>
           <p>{ask.text}</p>
           <div className="buttons">
-            <button onClick={() => confirm(undefined)}>取消</button>
+            <button onClick={() => confirm(undefined)}>{tx('取消')}</button>
             <button
               className="primary"
               onClick={() => {
@@ -1396,7 +1452,7 @@ export function Batch({
                 confirm(undefined)
               }}
             >
-              确认
+              {tx('确认')}
             </button>
           </div>
         </Dialog>

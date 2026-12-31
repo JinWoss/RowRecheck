@@ -27,7 +27,7 @@ test('快捷入门只使用示例，离线反馈不收集源文件', async ({ pa
   const event = p.waitForEvent('download')
   await click('下载内测反馈表')
   const text = await readFile(await (await event).path(), 'utf8')
-  expect(text).toContain('0.13.0-rc.6')
+  expect(text).toContain('0.13.0-rc.7')
   expect(text).toContain('不填写姓名')
   expect(text).toContain('未上传')
   expect(text).not.toContain('安装位置选择')

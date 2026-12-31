@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import type { Layout } from './layout'
 import { processPair } from './batchEngine'
 import { batchReport } from './batchReport'
@@ -15,7 +16,7 @@ export async function batchRequest(data: BatchRequest) {
     }
   } catch (err) {
     self.postMessage({
-      error: err instanceof Error ? err.message : '处理失败。',
+      error: err instanceof Error ? err.message : tx('处理失败。'),
       meta,
     })
   }

@@ -1,0 +1,92 @@
+[
+  [
+    "Quick start",
+    "Compare supplier quotes",
+    [
+      "Choose Try sample quotes, or open Supplier quotes and select Try sample. Previous is the baseline. You can also choose two sheets from one workbook.",
+      "Review fields. Use supplier and material as the joint key. Compare tax-inclusive and net prices separately with a 0.01 tolerance. Choose Compare.",
+      "Find one change, one unchanged group, one addition and one removal. S01 rises from 11.30 to 12.43. S02 differs by 0.005, within tolerance. Export the report.",
+      "Use Edit fields to adjust rules. Save your task or export before changing files. Use the language menu to switch between English, Chinese and the browser preference."
+    ]
+  ],
+  [
+    "Import",
+    "XLSX, CSV and complex headers",
+    [
+      "Use XLSX or UTF-8 CSV. Save older XLS and encrypted files as plain XLSX first. Avoid temporary files starting with ~$.",
+      "Select the sheet, header start and depth of one to four rows. Check merged regions and hidden rows. Verify older Chinese encodings in the preview.",
+      "Set the final row to exclude totals. Clean intermediate subtotals and repeated headers separately.",
+      "Store IDs as text to keep leading zeros. Excel cannot restore lost digits. Verify formulas and save a copy with values only."
+    ]
+  ],
+  [
+    "Templates",
+    "Quotes, invoices and orders",
+    [
+      "Quotes use supplier and material. Prices are compared at an absolute tolerance of 0.01. Currency codes are compared without conversion.",
+      "Reconcile invoices by supplier and document number. Check negative amounts and balances. Add a line key if an invoice has multiple rows.",
+      "Orders use order and line. Compare item, quantity and delivery date. Year-first dates are safest.",
+      "Load a sample or download the CSV headers. Check every suggested mapping before comparing."
+    ]
+  ],
+  [
+    "Rules",
+    "Keys, duplicates and tolerance",
+    [
+      "Combine columns to form a unique key. Missing keys block comparison. Duplicate keys require review instead of automatic pairing.",
+      "Trim spaces, normalize character width or ignore case only where appropriate. Keep identifiers as text.",
+      "Rounding happens before the absolute tolerance check. A difference exactly at the limit counts as unchanged. Blank and zero are distinct.",
+      "For inventory, check bins before summing. Convert cases only with a documented pack size. Save your reason."
+    ]
+  ],
+  [
+    "Autosave",
+    "Recover after an interruption",
+    [
+      "Enable autosave for the active comparison and choose a passphrase of at least 10 characters. Keep the passphrase separately.",
+      "Wait for Saved before exiting. Unsubmitted drafts are excluded. Replacing files or returning to selection ends autosave.",
+      "Open History and unlock the task. Recheck settings and re-enable autosave. The last successful copy survives a crash if browser storage remains available.",
+      "Encrypted entries still show metadata such as time, size and type. Lost passphrases cannot be recovered."
+    ]
+  ],
+  [
+    "Batches",
+    "Large files, pairing and resume",
+    [
+      "Use previous/current or dates in file or folder names. Add matching names separately by period. Check each pair and select sheets in settings.",
+      "Limit each file to 5 MiB and 30 columns. Inventory supports 10,000 rows and 400,000 cells combined. General supports 50,000 rows or 100,000 for batch CSV, with 600,000 cells per pair.",
+      "Import up to 100 files. Low memory mode recycles the parser more often. Save the batch to keep progress after each pair.",
+      "Restore from History. An interrupted pair restarts. Replace changed files and retry failed tasks. Filters affect display only."
+    ]
+  ],
+  [
+    "Reports",
+    "Downloads, print preview and PDF",
+    [
+      "Export Excel for raw values, rules and source rows. Filters do not limit the report. Highlighted copies affect the selected sheet only.",
+      "Use Print preview for A4 summaries. Save searchable PDF or print all pages. Use Excel for full detail and long paths.",
+      "Set a company, logo, notes and sign-off fields in the batch template. CSV includes the task list without colors.",
+      "Exports are unencrypted. Check your downloads. Existing archived files retain the language used when generated."
+    ]
+  ],
+  [
+    "Local data",
+    "Backups, upgrades and transfer",
+    [
+      "Files are processed locally. History and saved batches use browser storage. Changing profiles, moving local HTML or clearing browser data can make records inaccessible.",
+      "Make and verify an encrypted backup before upgrades. Store it separately and keep task and batch passphrases. Only open trusted backups.",
+      "Restoring creates copies and skips identical rules. Transfer rules moves field settings without business records.",
+      "Clearing history removes local task copies and reports, leaving downloads, templates and rules. Remove old plaintext copies separately."
+    ]
+  ],
+  [
+    "Troubleshooting",
+    "Missing results, saves or recovery",
+    [
+      "No matches? Check the selected sheet, date range, headers, key mapping, spaces, leading zeros and filters.",
+      "If a file fails, check size and extension. Split large data, remove merged details or re-export plain values.",
+      "If saving fails, check disk space and browser permissions. Keep the window open until you have a verified copy.",
+      "If unlocking fails, verify the passphrase and version. Preserve original backups. Share only synthetic examples when reporting a problem."
+    ]
+  ]
+]

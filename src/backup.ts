@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import {
   transaction,
   stores,
@@ -16,7 +17,7 @@ const chunk = 4 * 1024 * 1024,
   limit = 1024 * 1024 * 1024
 const invalid = '备份已损坏、版本不兼容或口令不正确。'
 function check(ok: unknown): asserts ok {
-  if (!ok) throw Error(invalid)
+  if (!ok) throw Error(tx(invalid))
 }
 function number(n: number) {
   const a = new Uint8Array(4)
@@ -259,7 +260,7 @@ export function validateProject(p: Project) {
   rollup(p.rows)
 }
 export async function backup(password: string) {
-  if (password.length < 10) throw Error('请设置至少 10 个字符的备份口令。')
+  if (password.length < 10) throw Error(tx('请设置至少 10 个字符的备份口令。'))
   const data = await collect()
   validate(data)
   return seal(
@@ -278,7 +279,7 @@ export async function seal(
   magic: Uint8Array,
 ) {
   if (typeof password === 'string' && password.length < 10)
-    throw Error('口令至少 10 个字符。')
+    throw Error(tx('口令至少 10 个字符。'))
   const blobs: Blob[] = []
   let total = 0
   const meta = JSON.stringify(data, (_, v) => {
@@ -296,7 +297,7 @@ export async function seal(
   const json = new TextEncoder().encode(meta)
   const body = new Blob([number(json.length), json, ...blobs])
   if (body.size > limit || json.length > 32 * 1024 * 1024)
-    throw Error('备份超过 1 GiB 或索引超过 32 MiB，请先清理不需要的历史。')
+    throw Error(tx('备份超过 1 GiB 或索引超过 32 MiB，请先清理不需要的历史。'))
   const header = crypto.getRandomValues(new Uint8Array(36))
   header.set(magic)
   header.set(number(body.size), 32)
@@ -318,7 +319,7 @@ export async function inspectBackup(
     if (data.rules) prepare(data.rules, [], [])
     return data
   } catch {
-    throw Error(invalid)
+    throw Error(tx(invalid))
   }
 }
 export async function unseal(
@@ -366,7 +367,7 @@ export async function unseal(
     check(cursor === size - len - 4)
     return data
   } catch {
-    throw Error(invalid)
+    throw Error(tx(invalid))
   }
 }
 export async function applyBackup(d: Data) {
@@ -383,7 +384,7 @@ export async function applyBackup(d: Data) {
         let name = l.name,
           i = 1
         while (used.has(name))
-          name = l.name.slice(0, 26) + ' (恢复 ' + i++ + ')'
+          name = l.name.slice(0, 26) + tx(' (恢复 ') + i++ + ')'
         used.add(name)
         get('templates').add({ ...l, name }, name)
       }
@@ -392,7 +393,7 @@ export async function applyBackup(d: Data) {
         get('catalog').add(
           {
             id,
-            name: name.slice(0, 52) + '（恢复）',
+            name: name.slice(0, 52) + tx('（恢复）'),
             rev: 1,
             updated: Date.now(),
             encrypted: true,
@@ -407,7 +408,7 @@ export async function applyBackup(d: Data) {
           { rows, ...config } = project
         get('catalog').add(
           {
-            name: name.slice(0, 52) + '（恢复）',
+            name: name.slice(0, 52) + tx('（恢复）'),
             id,
             updated: Date.now(),
             rev: 1,
@@ -420,7 +421,10 @@ export async function applyBackup(d: Data) {
       }
       for (const { info, file } of d.reports) {
         const id = crypto.randomUUID()
-        get('reports').add({ ...info, batch: info.batch + '（恢复）', id }, id)
+        get('reports').add(
+          { ...info, batch: info.batch + tx('（恢复）'), id },
+          id,
+        )
         get('files').add(file, id)
       }
       done()
@@ -431,7 +435,9 @@ export async function applyBackup(d: Data) {
       return { rules: await importPlan(lib, plan) }
     } catch {
       return {
-        warning: '历史与模板已恢复，规则未导入。请检查规则库容量和存储权限。',
+        warning: tx(
+          '历史与模板已恢复，规则未导入。请检查规则库容量和存储权限。',
+        ),
       }
     }
   }

@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import { decodeLibrary, storeKey, type Rule } from './library'
 import { decodeRules, encodeRules, templates, type Template } from './storage'
 const schema = 'rowrecheck/transfer-1'
@@ -19,7 +20,7 @@ function canonical(x: unknown): unknown {
   return x
 }
 export function prepare(raw: string, inventory: Template[], general: Rule[]) {
-  if (new Blob([raw]).size > 1048576) throw Error('迁移文件超过 1 MiB。')
+  if (new Blob([raw]).size > 1048576) throw Error(tx('迁移文件超过 1 MiB。'))
   const obj = JSON.parse(raw.replace(/^\uFEFF/, ''))
   let legacy: Library
   if (Array.isArray(obj))
@@ -38,7 +39,7 @@ export function prepare(raw: string, inventory: Template[], general: Rule[]) {
     }
   } else legacy = { inventory: decodeRules(raw, []), general: [] }
   if (!legacy.general.length && !legacy.inventory.length)
-    throw Error('文件中没有可迁移的规则。')
+    throw Error(tx('文件中没有可迁移的规则。'))
   let skipped = 0,
     renamed = 0
   function merge<T extends Rule | Template>(current: T[], incoming: T[]) {
@@ -51,7 +52,7 @@ export function prepare(raw: string, inventory: Template[], general: Rule[]) {
       let name = item.name,
         n = 1
       while (used.has(name) && used.get(name) !== sig) {
-        const suffix = ' (迁移 ' + n++ + ')'
+        const suffix = tx(' (迁移 ') + n++ + ')'
         name = item.name.slice(0, 48 - suffix.length) + suffix
       }
       if (used.has(name)) {
@@ -93,7 +94,7 @@ export async function importPlan(before: Library, plan: Library) {
             decodeLibrary(localStorage.getItem(storeKey) ?? '[]'),
           ) !== JSON.stringify(before.general)
         )
-          throw Error('规则已变更，请重新选择备份。')
+          throw Error(tx('规则已变更，请重新选择备份。'))
         if (plan.general.length) {
           localStorage.setItem(storeKey, next)
           wrote = true

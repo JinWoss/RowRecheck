@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import {
   ZipReader,
   ZipWriter,
@@ -20,14 +21,14 @@ export async function rewrite(
       entries.some((e) => e.filename.startsWith('_xmlsignatures/')) ||
       new Set(entries.map((e) => e.filename)).size !== entries.length
     )
-      throw Error('签名或重名部件不支持标记。')
+      throw Error(tx('签名或重名部件不支持标记。'))
     const patches = await update(async (path) => {
       const part = entries.find((e) => e.filename === path)
-      if (!part || part.directory) throw Error('找不到工作簿部件 ' + path)
+      if (!part || part.directory) throw Error(tx('找不到工作簿部件 ') + path)
       const xml = new TextDecoder('utf-8', { fatal: true }).decode(
         await part.getData(new Uint8ArrayWriter(), { checkSignature: true }),
       )
-      if (/<!DOCTYPE/i.test(xml)) throw Error('不支持该 XML 结构。')
+      if (/<!DOCTYPE/i.test(xml)) throw Error(tx('不支持该 XML 结构。'))
       return xml
     })
     for (const part of entries) {

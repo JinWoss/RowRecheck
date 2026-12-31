@@ -1,7 +1,9 @@
+import { msg as tx, systemMessage } from './i18n'
 import { useState } from 'react'
 import { Dialog } from './Results'
 import {
   modeLabel,
+  notesFor,
   paired,
   revise,
   fresh,
@@ -35,12 +37,17 @@ export function Modes({
       value={index}
       onChange={(e) => set(modes[+e.target.value])}
     >
-      {index < 0 && <option value={-1}>{modeLabel(value)}（本批快照）</option>}
+      {index < 0 && (
+        <option value={-1}>
+          {modeLabel(value)}
+          {tx('（本批快照）')}
+        </option>
+      )}
       {modes.map((m, i) => (
         <option key={i} value={i}>
           {modeLabel(m)}
           {modes.slice(0, i).some((x) => modeLabel(x) === modeLabel(m))
-            ? '（临时）'
+            ? tx('（临时）')
             : ''}
         </option>
       ))}
@@ -62,17 +69,17 @@ function Range({
     <fieldset>
       <legend>{name}</legend>
       <label>
-        工作表
+        {tx('工作表')}
         {sheets?.length ? (
           <select
-            aria-label={name + '工作表'}
+            aria-label={name + tx('工作表')}
             value={value.sheet ?? ''}
             onChange={(e) => save({ sheet: e.target.value || undefined })}
           >
             <option value="">
               {sheets.length === 1
-                ? '唯一工作表 · ' + sheets[0]
-                : '请选择工作表'}
+                ? tx('唯一工作表 · ') + sheets[0]
+                : tx('请选择工作表')}
             </option>
             {sheets.map((s) => (
               <option key={s}>{s}</option>
@@ -80,8 +87,8 @@ function Range({
           </select>
         ) : (
           <input
-            aria-label={name + '工作表'}
-            placeholder="单表自动，或输入表名"
+            aria-label={name + tx('工作表')}
+            placeholder={tx('单表自动，或输入表名')}
             value={value.sheet ?? ''}
             onChange={(e) =>
               save({ ...value, sheet: e.target.value || undefined, ack: false })
@@ -92,9 +99,9 @@ function Range({
       <div className="range21">
         {(
           [
-            ['line', '起始行', 50],
-            ['depth', '表头行数', 4],
-            ['end', '截止行', 100050],
+            ['line', tx('起始行'), 50],
+            ['depth', tx('表头行数'), 4],
+            ['end', tx('截止行'), 100050],
           ] as const
         ).map(([k, title, max]) => (
           <label key={k}>
@@ -105,7 +112,7 @@ function Range({
               max={max}
               aria-label={name + title}
               value={value[k] ?? ''}
-              placeholder={k === 'end' ? '末行' : '自动'}
+              placeholder={k === 'end' ? tx('末行') : tx('自动')}
               onChange={(e) =>
                 save({
                   ...value,
@@ -123,7 +130,9 @@ function Range({
           checked={!!value.ack}
           onChange={(e) => save({ ...value, ack: e.target.checked })}
         />
-        已核实{name}原表的隐藏行、编号和编码
+        {tx('已核实')}
+        {name}
+        {tx('原表的隐藏行、编号和编码')}
       </label>
     </fieldset>
   )
@@ -145,13 +154,13 @@ export function BatchDialog({
     [config, configure] = useState<Setup>(r.setup)
   const [a, setA] = useState(r.a),
     [b, setB] = useState(r.b)
-  const out = r.out
+  const out = r.out ? { ...r.out, ...notesFor(r.out) } : undefined
   if (inspect && out)
     return (
-      <Dialog title={'任务 #' + r.id + ' · 复核结果'} close={close}>
+      <Dialog title={tx('任务 #') + r.id + tx(' · 复核结果')} close={close}>
         <div className="task21">
           <h3>
-            {modeLabel(r.mode)} · {out.total} 组
+            {modeLabel(r.mode)} · {out.total} {tx('组')}
           </h3>
           <p>
             {fileLabel(a)}　{out.sources[0]}
@@ -160,23 +169,29 @@ export function BatchDialog({
           </p>
           <p>{out.mapping}</p>
           {out.warning && <p className="warn21">{out.warning}</p>}
-          <h3>差异明细 · {out.lines} 行</h3>
+          <h3>
+            {tx('差异明细 ·')} {out.lines} {tx('行')}
+          </h3>
           {out.lines > 0 ? (
             <>
-              <p>预览前 30 行，完整记录可导出。上期和本期的源行号分列显示。</p>
+              <p>
+                {tx(
+                  '预览前 30 行，完整记录可导出。上期和本期的源行号分列显示。',
+                )}
+              </p>
               <div className="detail21">
                 <table>
                   <thead>
                     <tr>
                       {[
-                        '状态',
-                        '匹配值',
-                        '字段',
-                        '上期原值',
-                        '本期原值',
-                        '上期行',
-                        '本期行',
-                        '说明',
+                        tx('状态'),
+                        tx('匹配值'),
+                        tx('字段'),
+                        tx('上期原值'),
+                        tx('本期原值'),
+                        tx('上期行'),
+                        tx('本期行'),
+                        tx('说明'),
                       ].map((k) => (
                         <th key={k}>{k}</th>
                       ))}
@@ -186,7 +201,9 @@ export function BatchDialog({
                     {out.preview.map((v, i) => (
                       <tr key={i}>
                         {v.map((s, j) => (
-                          <td key={j}>{s || '—'}</td>
+                          <td key={j}>
+                            {(j === 0 || j === 7 ? systemMessage(s) : s) || '—'}
+                          </td>
                         ))}
                       </tr>
                     ))}
@@ -195,13 +212,13 @@ export function BatchDialog({
               </div>
             </>
           ) : (
-            <p>核对范围内没有发现差异。</p>
+            <p>{tx('核对范围内没有发现差异。')}</p>
           )}
         </div>
       </Dialog>
     )
   return (
-    <Dialog title={'任务 #' + r.id + ' · 设置与替换'} close={close}>
+    <Dialog title={tx('任务 #') + r.id + tx(' · 设置与替换')} close={close}>
       <form
         className="task21"
         onSubmit={(e) => {
@@ -225,22 +242,33 @@ export function BatchDialog({
       >
         {r.error && <p className="warn21">{r.error}</p>}
         <label>
-          任务规则
-          <Modes label="任务规则" value={mode} modes={modes} set={select} />
+          {tx('任务规则')}
+          <Modes
+            label={tx('任务规则')}
+            value={mode}
+            modes={modes}
+            set={select}
+          />
         </label>
         {([a, b] as const).map((ref, i) => {
-          const name = i ? '本期' : '上期'
+          const name = i ? tx('本期') : tx('上期')
           return (
             ref && (
               <div className="change21" key={i}>
                 <strong>{name}</strong>
                 <span>{fileLabel(ref)}</span>
                 <label className="replace21">
-                  替换
+                  {tx('替换')}
                   <input
                     type="file"
                     accept=".csv,.xlsx"
-                    aria-label={'替换' + name + '文件'}
+                    aria-label={
+                      tx('替换') +
+                      tx('期别分隔') +
+                      name +
+                      tx('期别分隔') +
+                      tx('文件')
+                    }
                     onChange={(e) => {
                       const file = e.target.files?.[0]
                       if (!file) return
@@ -270,13 +298,13 @@ export function BatchDialog({
                 configure(fresh())
               }}
             >
-              互换期别并重置范围
+              {tx('互换期别并重置范围')}
             </button>
             <div className="ranges21">
               {(['a', 'b'] as const).map((side, i) => (
                 <Range
                   key={side}
-                  name={i ? '本期' : '上期'}
+                  name={i ? tx('本期') : tx('上期')}
                   value={config[side]}
                   save={(v) =>
                     configure({ ...config, [side]: v, identical: false })
@@ -293,17 +321,17 @@ export function BatchDialog({
                   configure({ ...config, identical: e.target.checked })
                 }
               />
-              若内容相同，我已确认它们属于不同期别
+              {tx('若内容相同，我已确认它们属于不同期别')}
             </label>
           </>
         )}
-        {r.out && <p>修改设置会清除此任务的旧结果，其他任务保留。</p>}
+        {r.out && <p>{tx('修改设置会清除此任务的旧结果，其他任务保留。')}</p>}
         <div className="buttons">
           <button type="button" onClick={close}>
-            取消
+            {tx('取消')}
           </button>
           <button className="primary" type="submit">
-            保存设置
+            {tx('保存设置')}
           </button>
         </div>
       </form>

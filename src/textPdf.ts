@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 // A self-contained A4 PDF. Each embedded Type 3 font contains only the glyphs
 // used by this document, with a ToUnicode map for selection and search.
 export type Draw =
@@ -21,7 +22,7 @@ function utf16(s: string) {
 const fmt = (n: number) => String(Number(n.toFixed(4)))
 function color(c: string) {
   if (c === 'white') return '1 1 1 rg'
-  if (!/^#[0-9a-f]{6}$/i.test(c)) throw Error('无效配色')
+  if (!/^#[0-9a-f]{6}$/i.test(c)) throw Error(tx('无效配色'))
   return (
     [1, 3, 5].map((i) => fmt(parseInt(c.slice(i, i + 2), 16) / 255)).join(' ') +
     ' rg'
@@ -215,7 +216,7 @@ export async function textPdf(sheets: Draw[][], logo: HTMLImageElement | null) {
     pen.drawImage(logo, 0, 0, 384, 128)
     const file = await new Promise<Blob>((ok, no) =>
       canvas.toBlob(
-        (b) => (b ? ok(b) : no(Error('标识生成失败'))),
+        (b) => (b ? ok(b) : no(Error(tx('标识生成失败')))),
         'image/jpeg',
         0.98,
       ),

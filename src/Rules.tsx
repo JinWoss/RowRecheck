@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import { useRef, useState } from 'react'
 import { Download, FileUp, Trash2, PencilLine, ChevronDown } from 'lucide-react'
 import { decodeRules, encodeRules, templates, type Template } from './storage'
@@ -59,7 +60,8 @@ export function RuleLibrary({
   async function load(file: File) {
     reset()
     try {
-      if (file.size > 512000) throw Error('请选择不超过 500 KiB 的规则备份。')
+      if (file.size > 512000)
+        throw Error(tx('请选择不超过 500 KiB 的规则备份。'))
       setBatch(decodeRules(await file.text(), rules))
     } catch (e) {
       fail((e as Error).message)
@@ -72,27 +74,33 @@ export function RuleLibrary({
       reset()
       search('')
       setView('')
-      notify(remove ? '已删除规则。' : '已导入 ' + batch.length + ' 条规则。')
+      notify(
+        remove
+          ? tx('已删除规则。')
+          : tx('已导入 ') + batch.length + tx(' 条规则。'),
+      )
     } catch {
-      fail('没有写入规则。请重新打开规则库，检查重名或浏览器存储权限。')
+      fail(tx('没有写入规则。请重新打开规则库，检查重名或浏览器存储权限。'))
     }
   }
   function backup(items: Template[]) {
     reset()
     const blob = new Blob([encodeRules(items)], { type: 'application/json' })
     if (items.length > 200 || blob.size > 512000) {
-      fail('备份超过单次导入限制，请选择单条备份。')
+      fail(tx('备份超过单次导入限制，请选择单条备份。'))
       return
     }
     saveBlob(
       blob,
-      '核表记_规则备份_' + new Date().toISOString().slice(0, 10) + '.json',
+      tx('核表记_规则备份_') + new Date().toISOString().slice(0, 10) + '.json',
     )
   }
   return (
-    <Dialog title={'我的规则 · ' + rules.length} close={close}>
+    <Dialog title={tx('我的规则 · ') + rules.length} close={close}>
       <p className="help">
-        规则仅保存在当前浏览器，换电脑或清理缓存前请备份。备份只包含名称、日期和列映射。
+        {tx(
+          '规则仅保存在当前浏览器，换电脑或清理缓存前请备份。备份只包含名称、日期和列映射。',
+        )}
       </p>
       <div className="ruletools">
         <input
@@ -100,7 +108,7 @@ export function RuleLibrary({
           ref={input}
           hidden
           accept=".json"
-          aria-label="选择备份文件"
+          aria-label={tx('选择备份文件')}
           onChange={(e) => {
             if (e.target.files?.[0]) void load(e.target.files[0])
             e.target.value = ''
@@ -108,11 +116,11 @@ export function RuleLibrary({
         />
         <button onClick={() => input.current?.click()}>
           <FileUp />
-          导入规则
+          {tx('导入规则')}
         </button>
         <button onClick={() => backup(rules)} disabled={!rules.length}>
           <Download />
-          备份全部规则
+          {tx('备份全部规则')}
         </button>
       </div>
       {error && <Banner>{error}</Banner>}
@@ -121,8 +129,10 @@ export function RuleLibrary({
         <>
           <Banner>
             {remove
-              ? '确认删除「' + remove + '」？此操作无法撤销。'
-              : '即将导入 ' + batch.length + ' 条。已为同名规则添加后缀。'}
+              ? tx('确认删除「') + remove + tx('」？此操作无法撤销。')
+              : tx('即将导入 ') +
+                batch.length +
+                tx(' 条。已为同名规则添加后缀。')}
           </Banner>
           {batch.length > 0 && (
             <div className="importlist">
@@ -132,9 +142,11 @@ export function RuleLibrary({
             </div>
           )}
           <div className="buttons">
-            <button onClick={reset}>取消</button>
+            <button onClick={reset}>{tx('取消')}</button>
             <button className="primary" onClick={apply}>
-              {remove ? '确认删除' : '确认导入 ' + batch.length + ' 条'}
+              {remove
+                ? tx('确认删除')
+                : tx('确认导入 ') + batch.length + tx(' 条')}
             </button>
           </div>
         </>
@@ -142,19 +154,19 @@ export function RuleLibrary({
         <>
           {rules.length === 0 ? (
             <div className="summary">
-              暂无规则。完成首次核对后点击“保存规则”，下次换表即可复用。
+              {tx('暂无规则。完成首次核对后点击“保存规则”，下次换表即可复用。')}
             </div>
           ) : (
             <input
               type="search"
-              placeholder="搜索规则或字段"
-              aria-label="搜索规则或字段"
+              placeholder={tx('搜索规则或字段')}
+              aria-label={tx('搜索规则或字段')}
               value={query}
               onChange={(e) => search(e.target.value)}
             />
           )}
           {rules.length > 0 && !matches.length && (
-            <p>未找到匹配的规则，请修改关键词。</p>
+            <p>{tx('未找到匹配的规则，请修改关键词。')}</p>
           )}
           {matches.map((t) => (
             <div key={t.name} className="summary library">
@@ -165,7 +177,7 @@ export function RuleLibrary({
               <div className="buttons">
                 {onUse && (
                   <button className="primary" onClick={() => onUse(t.name)}>
-                    使用规则
+                    {tx('使用规则')}
                   </button>
                 )}
                 <button
@@ -173,15 +185,15 @@ export function RuleLibrary({
                   onClick={() => setView(view === t.name ? '' : t.name)}
                 >
                   <ChevronDown />
-                  {view === t.name ? '收起映射' : '查看映射'}
+                  {view === t.name ? tx('收起映射') : tx('查看映射')}
                 </button>
                 <button className="bare" onClick={() => rename(t.name)}>
                   <PencilLine />
-                  重命名
+                  {tx('重命名')}
                 </button>
                 <button className="bare" onClick={() => backup([t])}>
                   <Download />
-                  备份
+                  {tx('备份')}
                 </button>
                 <button
                   className="bare"
@@ -191,7 +203,7 @@ export function RuleLibrary({
                   }}
                 >
                   <Trash2 />
-                  删除
+                  {tx('删除')}
                 </button>
               </div>
               {view === t.name && (
@@ -199,17 +211,17 @@ export function RuleLibrary({
                   <table>
                     <thead>
                       <tr>
-                        <th>字段</th>
-                        <th>上期列</th>
-                        <th>本期列</th>
+                        <th>{tx('字段')}</th>
+                        <th>{tx('上期列')}</th>
+                        <th>{tx('本期列')}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {fields.map((k) => (
                         <tr key={k}>
                           <td>{roles[k]}</td>
-                          <td>{t.columns[0][k] || '不使用'}</td>
-                          <td>{t.columns[1][k] || '不使用'}</td>
+                          <td>{t.columns[0][k] || tx('不使用')}</td>
+                          <td>{t.columns[1][k] || tx('不使用')}</td>
                         </tr>
                       ))}
                     </tbody>

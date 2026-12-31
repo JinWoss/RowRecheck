@@ -1,3 +1,4 @@
+import { msg as tx, setWorkerLocale } from './i18n'
 import {
   BadKeys,
   iterateRows,
@@ -45,11 +46,12 @@ type Reduced<T> = T extends unknown
 self.onmessage = async ({
   data: request,
 }: MessageEvent<Task | Reduced<ExportTask> | BatchRequest>) => {
+  setWorkerLocale((request as { lang?: string }).lang)
   try {
     if ('row' in request || ('rows' in request && !('op' in request)))
       return await batchRequest(request)
     if ('cached' in request && !snapshot)
-      throw Error('核对结果已过期，请重新核对。')
+      throw Error(tx('核对结果已过期，请重新核对。'))
     if ('cached' in request) {
       const { compact, grids, plan } = snapshot!
       snapshot = undefined
@@ -128,7 +130,7 @@ self.onmessage = async ({
   } catch (err) {
     self.postMessage({
       issues: err instanceof BadKeys ? err.issues : undefined,
-      error: err instanceof Error ? err.message : '处理失败，请检查文件。',
+      error: err instanceof Error ? err.message : tx('处理失败，请检查文件。'),
     })
   }
 }

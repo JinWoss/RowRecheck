@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowDownToLine,
@@ -34,7 +35,7 @@ export function Transfer({
   useEffect(() => {
     currentLibrary()
       .then(load)
-      .catch(() => fail('无法读取现有规则，请检查本地存储权限。'))
+      .catch(() => fail(tx('无法读取现有规则，请检查本地存储权限。')))
   }, [])
   async function run(work: () => Promise<void>) {
     wait(true)
@@ -46,7 +47,7 @@ export function Transfer({
       fail(
         e instanceof Error && /[\u4e00-\u9fa5]/.test(e.message)
           ? e.message
-          : '无法完成迁移，请检查备份格式和本机存储空间。',
+          : tx('无法完成迁移，请检查备份格式和本机存储空间。'),
       )
     } finally {
       wait(false)
@@ -54,19 +55,23 @@ export function Transfer({
   }
   const count = plan ? plan.inventory.length + plan.general.length : 0
   return (
-    <Dialog title="规则迁移" close={close}>
+    <Dialog title={tx('规则迁移')} close={close}>
       <section className="transfer18">
-        <p>将两类规则一起备份，换电脑或从浏览器切换到桌面版时可在这里恢复。</p>
+        <p>
+          {tx(
+            '将两类规则一起备份，换电脑或从浏览器切换到桌面版时可在这里恢复。',
+          )}
+        </p>
         {before && (
           <>
             <div className="summary18">
               <span>
                 <Boxes />
-                库存规则 <b>{before.inventory.length}</b>
+                {tx('库存规则')} <b>{before.inventory.length}</b>
               </span>
               <span>
                 <TableProperties />
-                通用规则 <b>{before.general.length}</b>
+                {tx('通用规则')} <b>{before.general.length}</b>
               </span>
             </div>
             <div className="buttons">
@@ -81,7 +86,7 @@ export function Transfer({
                       new Blob([packRules(data.inventory, data.general)], {
                         type: 'application/json',
                       }),
-                      '核表记_规则迁移_' +
+                      tx('核表记_规则迁移_') +
                         new Date().toISOString().slice(0, 10) +
                         '.json',
                     )
@@ -89,25 +94,26 @@ export function Transfer({
                 }
               >
                 <ArrowDownToLine />
-                备份两类规则
+                {tx('备份两类规则')}
               </button>
               <button disabled={busy} onClick={() => upload.current?.click()}>
                 <FolderInput />
-                选择迁移文件
+                {tx('选择迁移文件')}
               </button>
               <input
                 ref={upload}
                 hidden
                 type="file"
                 accept=".json"
-                aria-label="导入迁移文件"
+                aria-label={tx('导入迁移文件')}
                 onChange={(e) => {
                   const file = e.target.files?.[0]
                   e.target.value = ''
                   if (file)
                     run(async () => {
                       preview(undefined)
-                      if (file.size > 1048576) throw Error('文件超过 1 MiB。')
+                      if (file.size > 1048576)
+                        throw Error(tx('文件超过 1 MiB。'))
                       const data = await currentLibrary()
                       load(data)
                       preview(
@@ -122,18 +128,20 @@ export function Transfer({
               />
             </div>
             <small>
-              兼容旧版单类规则 JSON。备份含字段名称和核对设置，不含表格数据。
+              {tx(
+                '兼容旧版单类规则 JSON。备份含字段名称和核对设置，不含表格数据。',
+              )}
             </small>
             {plan && (
               <div className="plan18">
-                <h3>导入预览</h3>
+                <h3>{tx('导入预览')}</h3>
                 <p>
-                  新增库存 {plan.inventory.length} 条 · 通用{' '}
-                  {plan.general.length} 条
+                  {tx('新增库存')} {plan.inventory.length} {tx('条 · 通用')}{' '}
+                  {plan.general.length} {tx('条')}
                 </p>
                 <small>
-                  跳过重复 {plan.skipped} 条，同名另存 {plan.renamed}{' '}
-                  条。现有规则保持不变。
+                  {tx('跳过重复')} {plan.skipped} {tx('条，同名另存')}{' '}
+                  {plan.renamed} {tx('条。现有规则保持不变。')}
                 </small>
                 <div className="ruleNames18">
                   {[...plan.inventory, ...plan.general].map((r, i) => (
@@ -145,7 +153,7 @@ export function Transfer({
                 </div>
                 <div className="buttons">
                   <button disabled={busy} onClick={() => preview(undefined)}>
-                    取消
+                    {tx('取消')}
                   </button>
                   <button
                     className="primary"
@@ -159,12 +167,12 @@ export function Transfer({
                         })
                         change(inventory)
                         window.dispatchEvent(new Event('rowrecheck-transfer'))
-                        note('已迁移 ' + count + ' 条规则。')
+                        note(tx('已迁移 ') + count + tx(' 条规则。'))
                         preview(undefined)
                       })
                     }
                   >
-                    确认迁移
+                    {tx('确认迁移')}
                   </button>
                 </div>
               </div>

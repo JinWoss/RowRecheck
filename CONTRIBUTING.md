@@ -20,9 +20,9 @@ pnpm test:e2e
 pnpm package:browser
 ```
 
-- 构建产物位于 `dist/RowRecheck.html`，浏览器试用包在同一目录。请解压后离线打开试用页。
+- 构建产物位于 `dist/RowRecheck.html`，浏览器试用包在同一目录。解压后离线打开 `Guide.html`。将环境变量 `KIT_PATH` 指向解压目录，运行 `node scripts/verify-browser.cjs` 验证内置样表和导出。
 - 端到端测试使用本机端口 4381。若使用已安装的 Edge，可将 `BROWSER_CHANNEL` 设为 `msedge`。四个历史迁移用例依赖旧版构建文件，缺少对应文件时自动跳过。
-- The standalone app and ZIP appear under `dist/`. Extract the ZIP and try the guided page offline.
+- The standalone app and ZIP appear under `dist/`. Extract the ZIP and open `Guide.html` offline. Set `KIT_PATH` to the extracted folder and run `node scripts/verify-browser.cjs` to check sample imports and exports.
 - Browser tests use local port 4381. Set `BROWSER_CHANNEL` to `msedge` for an installed Edge browser. Four migration tests need archived builds. They skip when the corresponding file paths are absent. Set `RC1_HTML`, `RC3_HTML`, `RC4_HTML` and `RC5_HTML` to trusted local builds to run them.
 
 ## 提交改动 · Contributions

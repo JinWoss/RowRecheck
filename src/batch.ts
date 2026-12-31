@@ -1,3 +1,4 @@
+import { msg as tx, locale, type Locale } from './i18n'
 import type { Rule } from './library'
 import type { Template } from './storage'
 import type { Status } from './engine'
@@ -18,11 +19,15 @@ export type Mode =
   | { kind: 'general'; rule?: Rule; industry?: import('./industry').Industry }
   | { kind: 'inventory'; rule?: Template }
 export const modeLabel = (m: Mode) =>
-  (m.kind === 'general' ? '通用' : '库存') +
+  (m.kind === 'general' ? tx('通用') : tx('库存')) +
   ' · ' +
   (m.rule?.name ??
-    (m.kind === 'general' ? m.industry : undefined) ??
-    '按列名推荐')
+    (m.kind === 'general'
+      ? m.industry
+        ? tx(m.industry)
+        : undefined
+      : undefined) ??
+    tx('按列名推荐'))
 export type RangeSpec = {
   sheet?: string
   line?: number
@@ -32,16 +37,22 @@ export type RangeSpec = {
 }
 export type Setup = { a: RangeSpec; b: RangeSpec; identical?: boolean }
 export type FileRef = { id: number; file: File; path?: string }
-export type Summary = {
+export type BatchNotes = {
+  mapping: string
+  warning: string
+  sources: [string, string]
+}
+export type Summary = BatchNotes & {
+  alternate?: BatchNotes & { lang: Locale }
   counts: Record<Status, number>
   total: number
   shared: number
-  mapping: string
-  sources: [string, string]
-  warning: string
   detail: Blob
   lines: number
   preview: string[][]
+}
+export function notesFor(out: Omit<Summary, 'preview'> | undefined) {
+  return out?.alternate?.lang === locale() ? out.alternate : out
 }
 export type TaskRow = {
   id: number
@@ -61,7 +72,13 @@ export type Side = 'a' | 'b' | 'unknown'
 export const left = (x: TaskRow) => x.a ?? x.unknown
 export const paired = (x: ReportRow) => !!x.a && !!x.b
 export const rowState = (r: ReportRow) =>
-  !paired(r) ? '未配对' : r.out ? '已完成' : r.error ? '失败' : '待核对'
+  !paired(r)
+    ? tx('未配对')
+    : r.out
+      ? tx('已完成')
+      : r.error
+        ? tx('失败')
+        : tx('待核对')
 export const fresh = (): Setup => ({ a: {}, b: {} })
 export function revise(r: TaskRow, p: Partial<TaskRow>): TaskRow {
   return {
@@ -274,7 +291,7 @@ export function addFiles(
   mode: Mode,
 ) {
   if (rows.reduce((n, r) => n + (paired(r) ? 2 : 1), 0) + files.length > 100)
-    throw Error('每批最多 100 份文件。请分批导入。')
+    throw Error(tx('每批最多 100 份文件。请分批导入。'))
   const incoming = files.map((ref) => {
     const type =
       side === 'unknown' ? (fileSignature(ref).side ?? 'unknown') : side

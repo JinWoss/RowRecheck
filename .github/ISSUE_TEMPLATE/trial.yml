@@ -1,6 +1,6 @@
-name: RC6 试用反馈 / Trial feedback
+name: RC7 试用反馈 / Trial feedback
 description: 找到差异了吗？未能打开也欢迎反馈。 / Tell us how far you got.
-title: "[RC6] "
+title: "[RC7] "
 body:
   - type: markdown
     attributes:
@@ -41,12 +41,12 @@ body:
   - type: dropdown
     id: language
     attributes:
-      label: 希望使用的界面语言 / Preferred interface language
+      label: 试用时的界面语言 / Language used during the trial
       options:
         - 简体中文 / Simplified Chinese
         - English / 英语
-        - 繁體中文 / Traditional Chinese
-        - 其他，请在上面说明 / Other, specify above
+        - 跟随系统 / System
+        - 未能进入界面 / Could not open the app
   - type: dropdown
     id: discovery
     attributes:

@@ -1,3 +1,4 @@
+import { msg as tx, locale, withLocale } from './i18n'
 import {
   checkSize,
   compare,
@@ -44,24 +45,24 @@ function prepare(book: Book, c: RangeSpec, general: boolean) {
       : undefined
   if (!s)
     throw Error(
-      '请在任务设置中指定工作表。可选 ' +
-        book.sheets.map((s) => s.name).join('、'),
+      tx('请在任务设置中指定工作表。可选 ') +
+        book.sheets.map((s) => s.name).join(tx('、')),
     )
   if (s.restricted && !c.ack)
     throw Error(
-      (s.notices?.join('。') || s.format || '含隐藏或筛选区域') +
-        '。请检查源文件后在设置中确认。',
+      (s.notices?.join(tx('。')) || s.format || tx('含隐藏或筛选区域')) +
+        tx('。请检查源文件后在设置中确认。'),
     )
   const line = c.line ?? detectHeader(s),
     depth = c.depth ?? detectDepth(s, line)
   const tail = findFooter(s.rows, line + depth)
   if (tail && c.end === undefined)
     throw Error(
-      '第 ' +
+      tx('第 ') +
         tail.line +
-        ' 行疑似' +
+        tx(' 行疑似') +
         tail.label +
-        '。请核实后在设置中填写截止行，例如 ' +
+        tx('。请核实后在设置中填写截止行，例如 ') +
         (tail.line - 1) +
         '。',
     )
@@ -75,31 +76,31 @@ function prepare(book: Book, c: RangeSpec, general: boolean) {
   )
   return {
     g,
-    info:
+    info: () =>
       s.name +
-      ' · 表头 ' +
+      tx(' · 表头 ') +
       line +
       (depth > 1 ? '–' + (line + depth - 1) : '') +
-      ' · 截止 ' +
+      tx(' · 截止 ') +
       (c.end ?? s.rows.at(-1)?.line) +
       ' · ' +
       g.rows.length +
-      ' 行' +
-      (c.ack ? ' · 已核实' : ''),
+      tx(' 行') +
+      (c.ack ? tx(' · 已核实') : ''),
   }
 }
 function direction(i: number, e: unknown) {
   return Error(
-    periods[i] +
+    tx(periods[i]) +
       ' · ' +
-      (e instanceof Error ? e.message : '无法读取文件，请替换。'),
+      (e instanceof Error ? e.message : tx('无法读取文件，请替换。')),
   )
 }
 export async function processPair(
   r: TaskRow,
   meta: [string[], string[]] = [[], []],
 ): Promise<Summary> {
-  if (!r.a || !r.b) throw Error('请先完成配对。')
+  if (!r.a || !r.b) throw Error(tx('请先完成配对。'))
   const refs = [r.a, r.b],
     ranges = [r.setup.a, r.setup.b]
   const compareBytes = refs[0].file.size === refs[1].file.size
@@ -108,7 +109,7 @@ export async function processPair(
   for (const [i, { file }] of refs.entries()) {
     try {
       if (!file.size || file.size > 5242880)
-        throw Error('文件为空或超过 5 MiB，请替换。')
+        throw Error(tx('文件为空或超过 5 MiB，请替换。'))
       const raw = await file.arrayBuffer()
       if (compareBytes) buffers.push(new Uint8Array(raw))
       const book = await readBook(file.name, raw, r.mode.kind === 'general')
@@ -138,7 +139,7 @@ export async function processPair(
       (ranges[1].sheet ?? books[1].sheets[0].name) &&
     !r.setup.identical
   )
-    throw Error('两份文件内容相同。请更换文件，或核实期别后在设置中确认。')
+    throw Error(tx('两份文件内容相同。请更换文件，或核实期别后在设置中确认。'))
   // Only the selected grids are needed during comparison and export.
   buffers.length = 0
   books.length = 0
@@ -150,14 +151,14 @@ export async function processPair(
     bytes = 0,
     shared = 0,
     total = 0,
-    mapping = ''
-  const warn: string[] = []
+    formatMapping: () => string = () => ''
+  const warn: Array<() => string> = []
   const flush = () => {
     if (!chunk) return
     const block = new Blob([chunk])
     bytes += block.size
     if (bytes > 64 * 1024 * 1024)
-      throw Error('单对差异明细超过 64 MiB，请拆分处理。')
+      throw Error(tx('单对差异明细超过 64 MiB，请拆分处理。'))
     chunks.push(block)
     chunk = ''
   }
@@ -178,7 +179,7 @@ export async function processPair(
     const values = [names[status], key, field, before, after, a, b, issue]
     for (const v of values) {
       if (v.length > 32767)
-        throw Error('单条差异超过 Excel 单元格长度，请拆分字段。')
+        throw Error(tx('单条差异超过 Excel 单元格长度，请拆分字段。'))
       escaped(v)
     }
     if (preview.length < 30) preview.push(values)
@@ -196,7 +197,9 @@ export async function processPair(
       vals = indices(plan, 'value')
     if (!r.mode.rule && !keys.some((i) => isIdentifier(grids[0].headers[i])))
       throw Error(
-        '没有可识别的匹配字段。请先在通用核对中保存匹配规则，再选择该规则。',
+        tx(
+          '没有可识别的匹配字段。请先在通用核对中保存匹配规则，再选择该规则。',
+        ),
       )
     if (!r.mode.rule && !r.mode.industry) {
       if (
@@ -209,7 +212,9 @@ export async function processPair(
         )
       )
         throw Error(
-          '两期编号列不一致。请核实列名，或在通用核对中保存映射规则后重试。',
+          tx(
+            '两期编号列不一致。请核实列名，或在通用核对中保存映射规则后重试。',
+          ),
         )
     }
     if (
@@ -221,7 +226,9 @@ export async function processPair(
         ),
       )
     )
-      warn.push('匹配列含 Excel 数字，前导零可能已丢失。请用原始文本核实编号。')
+      warn.push(() =>
+        tx('匹配列含 Excel 数字，前导零可能已丢失。请用原始文本核实编号。'),
+      )
     const result = iterateRows(grids, plan, () => {
       shared++
       record('same')
@@ -230,24 +237,25 @@ export async function processPair(
     const unused = grids[0].headers.filter((_, i) => plan[i].role === 'skip')
     if (unused.length || info.unused.length)
       warn.push(
-        '未比较列 · 上期 ' +
-          (unused.join('、') || '无') +
-          ' / 本期 ' +
-          (info.unused.join('、') || '无'),
+        () =>
+          tx('未比较列 · 上期 ') +
+          (unused.join(tx('、')) || tx('无')) +
+          tx(' / 本期 ') +
+          (info.unused.join(tx('、')) || tx('无')),
       )
     const label = (k: number) =>
       grids[0].headers[k] === grids[1].headers[plan[k].to]
         ? grids[0].headers[k]
         : grids[0].headers[k] + ' → ' + grids[1].headers[plan[k].to]
-    mapping =
-      '匹配 ' +
+    formatMapping = () =>
+      tx('匹配 ') +
       keys
-        .map((k) => label(k) + '（' + describe(plan[k].options) + '）')
-        .join('、') +
-      '；对比 ' +
+        .map((k) => label(k) + tx('（') + describe(plan[k].options) + tx('）'))
+        .join(tx('、')) +
+      tx('；对比 ') +
       vals
-        .map((k) => label(k) + '（' + describe(plan[k].options) + '）')
-        .join('、')
+        .map((k) => label(k) + tx('（') + describe(plan[k].options) + tx('）'))
+        .join(tx('、'))
     for (const x of result) {
       if (x.a.length && x.b.length) shared++
       record(x.status)
@@ -288,7 +296,7 @@ export async function processPair(
       if (rule) {
         const miss = missing(g.headers, rule.columns[i])
         if (miss.length)
-          throw direction(i, Error('缺少规则列 ' + miss.join('、')))
+          throw direction(i, Error(tx('缺少规则列 ') + miss.join(tx('、'))))
       }
       const m = rule ? restore(g.headers, rule.columns[i]) : suggest(g.headers)
       if (
@@ -299,19 +307,20 @@ export async function processPair(
       )
         throw direction(
           i,
-          Error('编号或门店为数字。核实前导零后在设置中确认。'),
+          Error(tx('编号或门店为数字。核实前导零后在设置中确认。')),
         )
       return m
     }) as [Mapping, Mapping]
     const groups = compare(...grids, ...maps)
-    mapping = fields
-      .map(
-        (k) =>
-          roles[k] +
-          ' = ' +
-          maps.map((m, i) => grids[i].headers[m[k]] ?? '无').join(' → '),
-      )
-      .join('；')
+    formatMapping = () =>
+      fields
+        .map(
+          (k) =>
+            roles[k] +
+            ' = ' +
+            maps.map((m, i) => grids[i].headers[m[k]] ?? tx('无')).join(' → '),
+        )
+        .join(tx('；'))
     for (const g of groups) {
       record(g.status)
       if (g.old.length && g.current.length) shared++
@@ -323,39 +332,50 @@ export async function processPair(
             emit(
               g.status,
               key,
-              '数量' + (entry.bin ? ' · ' + entry.bin : ''),
+              tx('数量') + (entry.bin ? ' · ' + entry.bin : ''),
               i ? '' : original([entry]),
               i ? original([entry]) : '',
               i ? '' : String(entry.line),
               i ? String(entry.line) : '',
-              g.issue || entry.issue || '请在库存核对中复核',
+              g.issue || entry.issue || tx('请在库存核对中复核'),
             )
       } else
         emit(
           g.status,
           key,
-          '数量（件）',
+          tx('数量（件）'),
           g.old.length ? String(g.before ?? '') : '',
           g.current.length ? String(g.after ?? '') : '',
-          g.old.map((e) => e.line).join('、'),
-          g.current.map((e) => e.line).join('、'),
+          g.old.map((e) => e.line).join(tx('、')),
+          g.current.map((e) => e.line).join(tx('、')),
           '',
         )
     }
   }
   flush()
-  if (shared === 0) warn.unshift(noOverlap)
-  if (sameFile) warn.push('源文件内容相同')
-  const warning = warn.join('。')
-  if (warning.length > 32767 || mapping.length > 32767)
-    throw Error('字段说明过长，请缩短列名。')
+  if (shared === 0) warn.unshift(() => tx(noOverlap))
+  if (sameFile) warn.push(() => tx('源文件内容相同'))
+  // Keep only small generated annotations in both languages, never a second copy of cells or detail rows.
+  const notes = () => ({
+    mapping: formatMapping(),
+    warning: warn.map((make) => make()).join(tx('。')),
+    sources: [parts[0].info(), parts[1].info()] as [string, string],
+  })
+  const local = notes(),
+    lang = locale() === 'en' ? 'zh' : 'en',
+    alternate = withLocale(lang, notes)
+  if (
+    [local, alternate].some(
+      (n) => n.mapping.length > 32767 || n.warning.length > 32767,
+    )
+  )
+    throw Error(tx('字段说明过长，请缩短列名。'))
   return {
     total,
     shared,
     counts,
-    mapping,
-    warning,
-    sources: [parts[0].info, parts[1].info],
+    ...local,
+    alternate: { lang, ...alternate },
     preview,
     lines,
     detail: new Blob(chunks),

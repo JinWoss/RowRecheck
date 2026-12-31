@@ -1,0 +1,6 @@
+Order ID,Line number,Product,Quantity,Unit price,Delivery status
+PO-2404,01,Shaft,8,126.00,Shipped
+PO-2401,02,Seal,120,3.20,Shipped
+PO-2402,01,Hex bolt,900,0.80,Delivered
+PO-2401,01,Bearing 6204,60,29.00,Pending
+PO-2405,01,Washer,300,0.45,Pending

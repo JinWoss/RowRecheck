@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import { indices, type Pair, type Plan, type Result } from './general'
 import { clean } from './policy'
 // At most 30 columns. Keep unusual rows intact and transfer the common cases in 16 bytes per group.
@@ -12,7 +13,7 @@ export function packResults(rows: Iterable<Result>, capacity?: number) {
   for (const r of rows) {
     const p = used
     used += 4
-    if (used > words.length) throw Error('核对结果超出输入范围。')
+    if (used > words.length) throw Error(tx('核对结果超出输入范围。'))
     if (r.status === 'pending') {
       special.push(r)
       continue

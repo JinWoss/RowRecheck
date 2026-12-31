@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import {
   unsafeKey,
   type Options,
@@ -23,11 +24,21 @@ export type Result = {
   issue: string
 }
 export const names = {
-  changed: '变化',
-  pending: '待确认',
-  added: '新增',
-  removed: '移除',
-  same: '一致',
+  get changed() {
+    return tx('变化')
+  },
+  get pending() {
+    return tx('待确认')
+  },
+  get added() {
+    return tx('新增')
+  },
+  get removed() {
+    return tx('移除')
+  },
+  get same() {
+    return tx('一致')
+  },
 }
 import { correspond, identifier, concept } from './recognition'
 export const isIdentifier = identifier
@@ -64,7 +75,10 @@ export function checkPlan(grids: Pair, plan: Plan) {
     const dup = headers.find((s, j) => s && headers.indexOf(s) !== j)
     if (dup)
       return (
-        (i ? '本期' : '上期') + '表头重名「' + dup + '」，请先改为唯一列名。'
+        (i ? tx('本期') : tx('上期')) +
+        tx('表头重名「') +
+        dup +
+        tx('」，请先改为唯一列名。')
       )
   }
   const used = new Set<number>()
@@ -76,16 +90,18 @@ export function checkPlan(grids: Pair, plan: Plan) {
     }
     if (!grids[0].headers[i] || !grids[1].headers[p.to])
       return (
-        '请为「' +
-        (grids[0].headers[i] || '未命名列') +
-        '」选择对应列，或忽略该列。'
+        tx('请为「') +
+        (grids[0].headers[i] || tx('未命名列')) +
+        tx('」选择对应列，或忽略该列。')
       )
     if (used.has(p.to))
-      return '重复使用了本期的「' + grids[1].headers[p.to] + '」列，请调整。'
+      return (
+        tx('重复使用了本期的「') + grids[1].headers[p.to] + tx('」列，请调整。')
+      )
     used.add(p.to)
   }
   if (!indices(plan, 'key').length || !indices(plan, 'value').length)
-    return '至少指定一个匹配字段和一个对比字段。'
+    return tx('至少指定一个匹配字段和一个对比字段。')
   return ''
 }
 export function valueIssue(r: Row, i: number) {
@@ -97,10 +113,10 @@ export function valueIssue(r: Row, i: number) {
       .replace(/[-+.]/g, '')
       .replace(/^0+/, '')
     return significant.length > 15
-      ? 'Excel 数字精度需核实，请按文本导入原值'
+      ? tx('Excel 数字精度需核实，请按文本导入原值')
       : ''
   }
-  return issue || ''
+  return tx(issue || '')
 }
 export const noOverlap =
   '两期没有匹配记录。请检查期别、匹配列及编号前导零，再判断新增和移除。'
@@ -128,7 +144,7 @@ export function scope(grids: Pair, plan: Plan, rows: Result[]) {
       0,
     ),
     unused: grids[1].headers.flatMap((v, i) =>
-      used.has(i) ? [] : [v || '未命名列 ' + (i + 1)],
+      used.has(i) ? [] : [v || tx('未命名列 ') + (i + 1)],
     ),
   }
 }
@@ -164,15 +180,15 @@ export function* iterateRows(
         const reason =
           r.issues?.[n] ||
           (!v.trim()
-            ? '为空'
+            ? tx('为空')
             : v.trim() !== v
-              ? '有首尾空格'
+              ? tx('有首尾空格')
               : unsafeKey.test(v)
-                ? '含不可见字符'
+                ? tx('含不可见字符')
                 : '')
         if (reason) {
           issues.count++
-          if (reason === '有首尾空格') trim.add(left)
+          if (reason === tx('有首尾空格')) trim.add(left)
           if (issues.sample.length < 50)
             issues.sample.push({
               side,
@@ -202,14 +218,14 @@ export function* iterateRows(
     issues.trim = [...trim]
     const { side, line, column, reason } = issues.sample[0]
     throw new BadKeys(
-      (side ? '本期' : '上期') +
-        '第 ' +
+      (side ? tx('本期') : tx('上期')) +
+        tx('第 ') +
         line +
-        ' 行「' +
+        tx(' 行「') +
         grids[side].headers[column] +
         '」' +
         reason +
-        '，请修复或另选匹配字段。',
+        tx('，请修复或另选匹配字段。'),
       issues,
     )
   }
@@ -256,11 +272,11 @@ export function* iterateRows(
     if (a.length > 1 || b.length > 1) {
       group.status = 'pending'
       group.issue =
-        '匹配字段重复（上期 ' +
+        tx('匹配字段重复（上期 ') +
         a.length +
-        ' 行，本期 ' +
+        tx(' 行，本期 ') +
         b.length +
-        ' 行），请增加匹配字段或核实源数据。'
+        tx(' 行），请增加匹配字段或核实源数据。')
       yield group
       continue
     }
@@ -280,9 +296,9 @@ export function* iterateRows(
         issues.push(
           grids[0].headers[i] +
             ' ' +
-            [before && '上期' + before, after && '本期' + after]
+            [before && tx('上期') + before, after && tx('本期') + after]
               .filter(Boolean)
-              .join('、'),
+              .join(tx('、')),
         )
       } else {
         const x = old?.values[i] ?? '',
@@ -304,7 +320,7 @@ export function* iterateRows(
         }
       }
     }
-    group.issue = issues.join('；')
+    group.issue = issues.join(tx('；'))
     group.status = issues.length
       ? 'pending'
       : !old

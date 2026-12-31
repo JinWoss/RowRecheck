@@ -1,3 +1,4 @@
+import { msg as tx, dateLocale } from './i18n'
 import { useEffect, useRef, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { Dialog } from './Results'
@@ -32,12 +33,12 @@ export function useAutoSave(state: Snapshot | undefined, refresh: () => void) {
   useEffect(() => {
     if (!state || !session) return
     let active = true
-    tell('等待加密保存…')
+    tell(tx('等待加密保存…'))
     fail(false)
     const write = async () => {
       if (!active || session !== ref.current) return
       try {
-        tell('正在加密保存…')
+        tell(tx('正在加密保存…'))
         const file = await protect(state, session.pass)
         if (!active || session !== ref.current) return
         const rev = session.rev + 1,
@@ -45,11 +46,11 @@ export function useAutoSave(state: Snapshot | undefined, refresh: () => void) {
         const item: Report = {
           id: session.id,
           name: '加密任务.rrtask',
-          batch: kind + ' · 自动保存',
+          batch: tx(kind) + tx(' · 自动保存'),
           locked: kind,
           title:
-            '自动保存 · ' +
-            (state.stage === 'fields' ? '字段设置' : '核对结果'),
+            tx('自动保存 · ') +
+            (state.stage === 'fields' ? tx('字段设置') : tx('核对结果')),
           size: file.size,
           updated: Date.now(),
           auto: rev,
@@ -61,13 +62,14 @@ export function useAutoSave(state: Snapshot | undefined, refresh: () => void) {
             const reports = get('reports'),
               prior = reports.get(item.id)
             prior.onsuccess = () => {
-              if (session !== ref.current || !active) return reject('已停止')
+              if (session !== ref.current || !active)
+                return reject(tx('已停止'))
               if (
                 session.rev === 0
                   ? prior.result !== undefined
                   : prior.result?.auto !== session.rev
               )
-                return reject('记录已变化')
+                return reject(tx('记录已变化'))
               get('files').put(file, item.id)
               reports.put(item, item.id)
               done()
@@ -77,8 +79,8 @@ export function useAutoSave(state: Snapshot | undefined, refresh: () => void) {
         session.rev = rev
         if (active) {
           tell(
-            '已自动保存 · ' +
-              new Date(item.updated).toLocaleTimeString('zh-CN', {
+            tx('已自动保存 · ') +
+              new Date(item.updated).toLocaleTimeString(dateLocale(), {
                 hour12: false,
               }),
           )
@@ -88,11 +90,11 @@ export function useAutoSave(state: Snapshot | undefined, refresh: () => void) {
         if (!active) return
         fail(true)
         tell(
-          String(e).includes('记录已变化')
-            ? '恢复记录已删除或已变化。请关闭后重新开启。'
+          String(e).includes(tx('记录已变化'))
+            ? tx('恢复记录已删除或已变化。请关闭后重新开启。')
             : String(e).includes('32 MiB')
-              ? '索引超过 32 MiB，请缩小原表。'
-              : '自动保存失败，请检查本机空间及存储权限。',
+              ? tx('索引超过 32 MiB，请缩小原表。')
+              : tx('自动保存失败，请检查本机空间及存储权限。'),
         )
       }
     }
@@ -107,7 +109,9 @@ export function useAutoSave(state: Snapshot | undefined, refresh: () => void) {
       clearTimeout(timer)
     }
   }, [session, state, retry])
-  const pending = !!session && !status.startsWith('已自动保存')
+  const pending =
+    !!session &&
+    !['已自动保存', 'Saved'].some((prefix) => status.startsWith(prefix))
   return {
     on: !!session,
     pending,
@@ -137,34 +141,35 @@ export function AutoBar({
     <div className="check25">
       <span role={auto.failed ? 'alert' : 'status'}>
         <ShieldCheck size={17} />
-        {auto.on ? auto.status : '临时任务 · 可开启本机加密恢复'}
-        {drafts > 0 && '　未提交草稿不会保存'}
+        {auto.on ? auto.status : tx('临时任务 · 可开启本机加密恢复')}
+        {drafts > 0 && tx('　未提交草稿不会保存')}
       </span>
       <div>
-        {auto.failed && <button onClick={auto.retry}>重试保存</button>}
+        {auto.failed && <button onClick={auto.retry}>{tx('重试保存')}</button>}
         <button onClick={() => (auto.on ? auto.stop() : show(true))}>
-          {auto.on ? '关闭自动保存' : '开启自动保存'}
+          {auto.on ? tx('关闭自动保存') : tx('开启自动保存')}
         </button>
       </div>
       {open && (
-        <Dialog title="开启自动保存" close={close}>
+        <Dialog title={tx('开启自动保存')} close={close}>
           <div className="lock24">
             <p>
-              仅对这次核对生效。加密保存表格数据、原
-              XLSX、字段设置及已提交的复核记录。每次更新同一条历史。返回选表、换表或关闭后停止更新，保留最后成功的副本。
+              {tx(
+                '仅对这次核对生效。加密保存表格数据、原 XLSX、字段设置及已提交的复核记录。每次更新同一条历史。返回选表、换表或关闭后停止更新，保留最后成功的副本。',
+              )}
             </p>
             <label>
-              恢复口令
+              {tx('恢复口令')}
               <input
                 type="password"
                 autoComplete="new-password"
                 value={password}
                 onChange={(e) => enter(e.target.value)}
-                placeholder="至少 10 个字符"
+                placeholder={tx('至少 10 个字符')}
               />
             </label>
             <label>
-              重复口令
+              {tx('重复口令')}
               <input
                 type="password"
                 autoComplete="new-password"
@@ -172,12 +177,16 @@ export function AutoBar({
                 onChange={(e) => repeat(e.target.value)}
               />
             </label>
-            {again && again !== password && <p role="alert">两次口令不一致</p>}
+            {again && again !== password && (
+              <p role="alert">{tx('两次口令不一致')}</p>
+            )}
             <p>
-              请等待“已自动保存”再退出。重开后在核对历史中解锁。口令丢失无法找回，时间、阶段、大小和类型在历史中可见。
+              {tx(
+                '请等待“已自动保存”再退出。重开后在核对历史中解锁。口令丢失无法找回，时间、阶段、大小和类型在历史中可见。',
+              )}
             </p>
             <div className="buttons">
-              <button onClick={close}>取消</button>
+              <button onClick={close}>{tx('取消')}</button>
               <button
                 className="primary"
                 disabled={password.trim().length < 10 || again !== password}
@@ -186,7 +195,7 @@ export function AutoBar({
                   close()
                 }}
               >
-                确认开启
+                {tx('确认开启')}
               </button>
             </div>
           </div>

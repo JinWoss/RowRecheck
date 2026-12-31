@@ -1,4 +1,4 @@
-RowRecheck 0.13.0-rc.6   |   Third-party software notices
+RowRecheck 0.13.0-rc.7   |   Third-party software notices
 
 Production dependency inventory including transitive packages. Some may be excluded from the final bundle. JSZip is used under the MIT option. The terms below apply to the identified components.
 

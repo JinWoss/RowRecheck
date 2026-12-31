@@ -1,3 +1,5 @@
+import { msg as tx, dateLocale } from './i18n'
+import { LanguageSelect } from './LanguageSelect'
 import { useState, useEffect } from 'react'
 import {
   ArrowUpRight,
@@ -161,7 +163,7 @@ export function Desk({
         )
         say('')
       } catch {
-        say('无法读取本地历史，仍可临时核对。')
+        say(tx('无法读取本地历史，仍可临时核对。'))
       }
     }
     void load()
@@ -175,45 +177,46 @@ export function Desk({
     <main className="shell desk23">
       <div className="deskHead23">
         <div>
-          <h1>核对工作台</h1>
+          <h1>{tx('核对工作台')}</h1>
           <p>
             <CalendarDays />
-            {new Date().toLocaleDateString('zh-CN', {
+            {new Date().toLocaleDateString(dateLocale(), {
               month: 'long',
               day: 'numeric',
               weekday: 'long',
             })}
-            　·　已存核对 {items.length}　报告 {reports}　规则{' '}
-            {rules.length + ruleCount}
+            　{tx('· 已存核对')} {items.length}　{tx('报告')} {reports}　
+            {tx('核对规则')} {rules.length + ruleCount}
           </p>
         </div>
         <div className="deskTools25">
+          <LanguageSelect />
           <button onClick={help}>
             <BookOpen />
-            帮助中心
+            {tx('帮助中心')}
           </button>
           <button onClick={security}>
             <ShieldCheck />
-            备份与恢复
+            {tx('备份与恢复')}
           </button>
         </div>
       </div>
       <div className="routes23">
-        {['库存盘点', '表格对比', '批量处理'].map((title, i) => (
+        {[tx('库存盘点'), tx('表格对比'), tx('批量处理')].map((title, i) => (
           <button aria-label={title} key={title} onClick={() => go(i)}>
             <Drawing i={i} />
             <strong>{title}</strong>
             <span>
               {
                 [
-                  '按物料与门店核对库存',
-                  '匹配订单、报价或名单',
-                  '文件夹配对，断点续跑',
+                  tx('按物料与门店核对库存'),
+                  tx('匹配订单、报价或名单'),
+                  tx('文件夹配对，断点续跑'),
                 ][i]
               }
             </span>
             <b>
-              {i === 2 ? '打开批次' : '选择表格'}
+              {i === 2 ? tx('打开批次') : tx('选择表格')}
               <ArrowRight />
             </b>
           </button>
@@ -225,7 +228,7 @@ export function Desk({
           <div className="row23">
             <h2>
               <History />
-              最近核对
+              {tx('最近核对')}
             </h2>
             {!!items.length && (
               <button
@@ -238,15 +241,15 @@ export function Desk({
                       privateMode ? '0' : '1',
                     )
                   } catch {
-                    say('设置仅本次有效。')
+                    say(tx('设置仅本次有效。'))
                   }
                 }}
               >
-                {privateMode ? '显示记录' : '隐藏记录'}
+                {privateMode ? tx('显示记录') : tx('隐藏记录')}
               </button>
             )}
             <button onClick={history} className="bare">
-              全部历史
+              {tx('全部历史')}
               <ChevronRight />
             </button>
           </div>
@@ -257,13 +260,15 @@ export function Desk({
                 <div>
                   <FileSpreadsheet />
                 </div>
-                <strong>还没有保存的核对</strong>
-                <p>在结果页点“保存到历史”，或在批量核对中保存批次。</p>
+                <strong>{tx('还没有保存的核对')}</strong>
+                <p>{tx('在结果页点“保存到历史”，或在批量核对中保存批次。')}</p>
               </div>
             </Welcome>
           )}
           {privateMode && !!items.length && (
-            <p className="private24">已隐藏最近核对。可在全部历史中查看。</p>
+            <p className="private24">
+              {tx('已隐藏最近核对。可在全部历史中查看。')}
+            </p>
           )}
           {!privateMode &&
             items.slice(0, 4).map((x) => (
@@ -276,26 +281,30 @@ export function Desk({
                   try {
                     saveBlob(await reportFile(x.id), x.name)
                   } catch {
-                    say('报告已移除或无法读取，请重新打开历史。')
+                    say(tx('报告已移除或无法读取，请重新打开历史。'))
                   }
                 }}
               >
-                <i>{'stats' in x ? '批量' : (x.locked ?? x.single?.kind)}</i>
+                <i>
+                  {'stats' in x
+                    ? tx('批量')
+                    : tx(x.locked ?? x.single?.kind ?? '')}
+                </i>
                 <span>
                   {'stats' in x ? x.name : x.title}
                   <small>
                     {localTime(x.updated)}　·　
                     {'stats' in x
                       ? x.encrypted
-                        ? '加密批次 · 需要批次口令'
-                        : '完成 ' +
+                        ? tx('加密批次 · 需要批次口令')
+                        : tx('完成 ') +
                           x.stats.completed +
-                          ' 对，待核对 ' +
+                          tx(' 对，待核对 ') +
                           x.stats.waiting +
-                          ' 对'
+                          tx(' 对')
                       : x.locked
-                        ? '可编辑 · 需要任务口令'
-                        : '待确认 ' + x.single?.counts.pending + ' 组'}
+                        ? tx('可编辑 · 需要任务口令')
+                        : tx('待确认 ') + x.single?.counts.pending + tx(' 组')}
                   </small>
                 </span>
                 {'stats' in x || x.locked ? <ArchiveRestore /> : <FileDown />}
@@ -306,38 +315,40 @@ export function Desk({
           <div className="row23">
             <h2>
               <BookOpen />
-              {ongoing ? '当前核对' : '库存练习'}
+              {ongoing ? tx('当前核对') : tx('库存练习')}
             </h2>
           </div>
           {ongoing ? (
             <>
-              <p>文件与操作进度仍在当前窗口。请保存需要保留的结果。</p>
+              <p>{tx('文件与操作进度仍在当前窗口。请保存需要保留的结果。')}</p>
               <button className="primary" onClick={() => go(3)}>
-                返回当前任务
+                {tx('返回当前任务')}
                 <ArrowUpRight />
               </button>
             </>
           ) : (
             <>
               <p>
-                用两个月的门店数据练习，查看库存变化，再试试拆仓和箱规复核。
+                {tx(
+                  '用两个月的门店数据练习，查看库存变化，再试试拆仓和箱规复核。',
+                )}
               </p>
               <select
-                aria-label="核对规则"
+                aria-label={tx('核对规则')}
                 value={active}
                 onChange={(e) => select(e.target.value)}
               >
-                <option value="">根据列名推荐</option>
+                <option value="">{tx('根据列名推荐')}</option>
                 {rules.map((r) => (
                   <option key={r.name}>{r.name}</option>
                 ))}
               </select>
               <div className="trial23">
                 <button className="primary" onClick={() => practice(false)}>
-                  载入示例
+                  {tx('载入示例')}
                 </button>
                 <button className="bare" onClick={() => practice(true)}>
-                  试试下个月
+                  {tx('试试下个月')}
                   <ChevronRight />
                 </button>
               </div>
@@ -347,7 +358,7 @@ export function Desk({
       </div>
       <footer>
         <Version open={about} />
-        <span>文件在本机处理 · 历史与恢复副本保存在本机</span>
+        <span>{tx('文件在本机处理 · 历史与恢复副本保存在本机')}</span>
       </footer>
     </main>
   )
@@ -373,13 +384,15 @@ export function BackupPanel({
     say('')
     try {
       if (page === 0) {
-        if (password !== repeat) throw Error('两次口令不一致。')
+        if (password !== repeat) throw Error(tx('两次口令不一致。'))
         const data = await backup(password)
         saveBlob(
           data,
-          '核表记备份_' + new Date().toLocaleDateString('sv-SE') + '.rrbackup',
+          tx('核表记备份_') +
+            new Date().toLocaleDateString('sv-SE') +
+            '.rrbackup',
         )
-        say('加密备份已生成，请确认已保存文件并妥善保管口令。')
+        say(tx('加密备份已生成，请确认已保存文件并妥善保管口令。'))
       } else if (page === 1) {
         if (!preview) {
           if (!file) return
@@ -388,13 +401,13 @@ export function BackupPanel({
         }
         const result = await applyBackup(preview)
         if (result.rules) update(result.rules)
-        say(result.warning || '恢复完成。历史已添加副本，原有记录保留。')
+        say(result.warning || tx('恢复完成。历史已添加副本，原有记录保留。'))
         show(undefined)
       } else {
-        if (password !== '清除历史') return
+        if (password !== tx('清除历史')) return
         await clearHistory()
         cleared()
-        say('已清除本机保存的批次与报告。当前窗口的任务仍可继续。')
+        say(tx('已清除本机保存的批次与报告。当前窗口的任务仍可继续。'))
       }
       pw('')
       again('')
@@ -402,7 +415,7 @@ export function BackupPanel({
       say(
         e instanceof Error && /[\u4e00-\u9fff]/.test(e.message)
           ? e.message
-          : '操作失败，请检查存储权限、可用空间与备份内容。',
+          : tx('操作失败，请检查存储权限、可用空间与备份内容。'),
       )
     } finally {
       lock(false)
@@ -410,7 +423,7 @@ export function BackupPanel({
   }
   return (
     <Dialog
-      title="备份与恢复"
+      title={tx('备份与恢复')}
       close={() => {
         if (!busy) close()
       }}
@@ -423,7 +436,7 @@ export function BackupPanel({
         }}
       >
         <div className="tabs22">
-          {['加密备份', '恢复备份', '清除记录'].map((label, i) => (
+          {[tx('加密备份'), tx('恢复备份'), tx('清除记录')].map((label, i) => (
             <button
               key={label}
               disabled={busy}
@@ -445,15 +458,21 @@ export function BackupPanel({
         <div className="hint22">
           {
             [
-              '包含已保存批次及源文件副本、核对历史、报告、企业模板和两类规则。加密批次和可编辑任务保留独立口令。普通报告与未加密批次仍以明文保存。含新版加密批次的备份需用 RC2 或兼容新版恢复。请保留升级前的备份。丢失口令将无法恢复。',
-              '仅打开可信来源的备份。验证后先预览，再确认导入。批次和报告添加副本，模板重名会改名，相同规则跳过。',
-              '将删除所有已保存的批次、可编辑任务、源文件副本及报告。保留模板、规则、已下载文件和当前窗口任务。操作无法撤销。',
+              tx(
+                '包含已保存批次及源文件副本、核对历史、报告、企业模板和两类规则。加密批次和可编辑任务保留独立口令。普通报告与未加密批次仍以明文保存。含新版加密批次的备份需用 RC2 或兼容新版恢复。请保留升级前的备份。丢失口令将无法恢复。',
+              ),
+              tx(
+                '仅打开可信来源的备份。验证后先预览，再确认导入。批次和报告添加副本，模板重名会改名，相同规则跳过。',
+              ),
+              tx(
+                '将删除所有已保存的批次、可编辑任务、源文件副本及报告。保留模板、规则、已下载文件和当前窗口任务。操作无法撤销。',
+              ),
             ][page]
           }
         </div>
         {page === 1 && (
           <label>
-            选择备份文件
+            {tx('选择备份文件')}
             <input
               type="file"
               disabled={busy}
@@ -468,13 +487,13 @@ export function BackupPanel({
         )}
         {!preview && (
           <label>
-            {page === 2 ? '输入“清除历史”确认' : '备份口令'}
+            {page === 2 ? tx('输入“清除历史”确认') : tx('备份口令')}
             <input
               type={page === 2 ? 'text' : 'password'}
               disabled={busy}
               required
               autoComplete="off"
-              placeholder={page === 2 ? '清除历史' : '至少 10 个字符'}
+              placeholder={page === 2 ? tx('清除历史') : tx('至少 10 个字符')}
               value={password}
               onChange={(e) => pw(e.target.value)}
             />
@@ -482,7 +501,7 @@ export function BackupPanel({
         )}
         {page === 0 && (
           <label>
-            再次输入口令
+            {tx('再次输入口令')}
             <input
               type="password"
               disabled={busy}
@@ -495,40 +514,42 @@ export function BackupPanel({
         )}
         {preview && (
           <strong>
-            验证通过　{preview.batches.length + (preview.vaults?.length ?? 0)}{' '}
-            个批次 · {preview.reports.filter((r) => !r.info.locked).length}{' '}
-            份报告
+            {tx('验证通过')}　
+            {preview.batches.length + (preview.vaults?.length ?? 0)}{' '}
+            {tx('个批次 ·')}{' '}
+            {preview.reports.filter((r) => !r.info.locked).length}{' '}
+            {tx('份报告')}
             {preview.reports.some((r) => r.info.locked) &&
               ' · ' +
                 preview.reports.filter((r) => r.info.locked).length +
-                ' 个加密任务'}{' '}
-            · {preview.templates.length} 个模板 ·{' '}
-            {preview.rules ? '含规则' : '无规则'}
+                tx(' 个加密任务')}{' '}
+            · {preview.templates.length} {tx('个模板 ·')}{' '}
+            {preview.rules ? tx('含规则') : tx('无规则')}
           </strong>
         )}
         {message && <p role="status">{message}</p>}
         <div className="buttons">
           <button disabled={busy} type="button" onClick={close}>
-            关闭窗口
+            {tx('关闭窗口')}
           </button>
           <button
             className={page === 2 ? 'danger23' : 'primary'}
             disabled={
               busy ||
               (page === 1 && !file) ||
-              (page === 2 && password !== '清除历史')
+              (page === 2 && password !== tx('清除历史'))
             }
           >
             {page === 2 ? <Trash2 /> : <LockKeyhole />}
             {busy
-              ? '正在处理…'
+              ? tx('正在处理…')
               : page === 0
-                ? '生成加密备份'
+                ? tx('生成加密备份')
                 : page === 2
-                  ? '永久清除'
+                  ? tx('永久清除')
                   : preview
-                    ? '确认恢复'
-                    : '验证备份'}
+                    ? tx('确认恢复')
+                    : tx('验证备份')}
           </button>
         </div>
       </form>

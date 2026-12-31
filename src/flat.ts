@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import { SaxesParser } from 'saxes'
 import type { Row } from './engine'
 import { column } from './zipEdit'
@@ -85,7 +86,7 @@ export function checkNumericTokens(xml: string) {
     reading = false
   const parser = new SaxesParser()
   parser.on('opentag', ({ name, attributes: a }) => {
-    if (name === 'c') cell = !a.t || a.t === 'n' ? a.r || '未知单元格' : ''
+    if (name === 'c') cell = !a.t || a.t === 'n' ? a.r || tx('未知单元格') : ''
     if (name === 'f') cell = '' // cached formula values are never used
     if (name === 'v' && cell) {
       token = ''
@@ -114,7 +115,7 @@ export function checkNumericTokens(xml: string) {
       digits(String(n)) !== original
     ) {
       throw Error(
-        cell + ' 数值超出可准确读取的精度，请将原始数字按文本重新导出。',
+        cell + tx(' 数值超出可准确读取的精度，请将原始数字按文本重新导出。'),
       )
     }
   })

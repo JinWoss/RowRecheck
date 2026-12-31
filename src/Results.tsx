@@ -1,3 +1,5 @@
+import { msg as tx, systemMessage } from './i18n'
+import { unitKind } from './engine'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import {
   Search,
@@ -46,7 +48,7 @@ export function Dialog({
     >
       <div className="dialoghead">
         <h2>{title}</h2>
-        <button className="bare" aria-label="关闭" onClick={close}>
+        <button className="bare" aria-label={tx('关闭')} onClick={close}>
           <X size={19} />
         </button>
       </div>
@@ -111,24 +113,26 @@ function Detail({
         <table>
           <thead>
             <tr>
-              <th>来源</th>
-              <th>原行</th>
-              <th>仓位</th>
-              <th>数量原值</th>
-              <th>单位</th>
+              <th>{tx('来源')}</th>
+              <th>{tx('原行')}</th>
+              <th>{tx('仓位')}</th>
+              <th>{tx('数量原值')}</th>
+              <th>{tx('单位')}</th>
             </tr>
           </thead>
           <tbody>
             {[g.old, g.current].map((rows, i) =>
               rows.map((r) => (
                 <tr key={i + '-' + r.line}>
-                  <td>{i ? '本期' : '上期'}</td>
+                  <td>{i ? tx('本期') : tx('上期')}</td>
                   <td>{r.line}</td>
                   <td>{r.bin || '—'}</td>
-                  <td>{r.qty || '空'}</td>
+                  <td>{r.qty || tx('空')}</td>
                   <td>
-                    {r.unit || '空'}
-                    {r.issue && <small className="bad">{r.issue}</small>}
+                    {r.unit || tx('空')}
+                    {r.issue && (
+                      <small className="bad">{systemMessage(r.issue)}</small>
+                    )}
                   </td>
                 </tr>
               )),
@@ -139,99 +143,106 @@ function Detail({
       {g.before !== undefined && g.after !== undefined && (
         <div className="equation">
           <span>
-            上期 <b>{g.before}</b> 件
+            {tx('上期')} <b>{g.before}</b> {tx('件')}
           </span>
           <span>
-            本期 <b>{g.after}</b> 件
+            {tx('本期')} <b>{g.after}</b> {tx('件')}
           </span>
           <span>
-            变化{' '}
+            {tx('变化')}{' '}
             <b>
               {g.after > g.before ? '+' : ''}
               {g.after - g.before}
             </b>{' '}
-            件
+            {tx('件')}
           </span>
         </div>
       )}
       {g.decision ? (
         <>
           <Banner ok>
-            已按
-            {isSum ? '独立仓位合计' : '每箱 ' + g.decision.factor + ' 件换算'}
-            。依据为{g.decision.reason}
+            {tx('已按')}
+            {isSum
+              ? tx('独立仓位合计')
+              : tx('每箱 ') + g.decision.factor + tx(' 件换算')}
+            {tx('。依据为')}
+            {g.decision.reason}
           </Banner>
           <button onClick={() => onChange(source)}>
             <Undo2 />
-            撤销本次确认
+            {tx('撤销本次确认')}
           </button>
         </>
       ) : g.issue ? (
-        <Banner>{g.issue}</Banner>
+        <Banner>{systemMessage(g.issue)}</Banner>
       ) : (
-        <p>已按物料号与门店对应原始记录。— 表示没有该项数据。</p>
+        <p>{tx('已按物料号与门店对应原始记录。— 表示没有该项数据。')}</p>
       )}
       {g.action && !g.decision && (
         <div className="decision">
           {isSum ? (
             <p>
-              请核实各仓位互不重叠。
+              {tx('请核实各仓位互不重叠。')}
               {[g.old, g.current].map((rows, i) =>
                 rows.length > 1 ? (
                   <b key={i}>
-                    {i ? '本期' : '上期'}合计{' '}
+                    {i ? tx('本期') : tx('上期')}
+                    {tx('合计')}{' '}
                     {rows.reduce((s, r) => s + BigInt(r.qty), 0n).toString()}{' '}
-                    件。
+                    {tx('件。')}
                   </b>
                 ) : null,
               )}
             </p>
           ) : (
             <>
-              <p>根据包装资料填写。请勿根据另一期间的数量倒推箱规。</p>
+              <p>{tx('根据包装资料填写。请勿根据另一期间的数量倒推箱规。')}</p>
               <label>
-                每箱件数
+                {tx('每箱件数')}
                 <input
                   inputMode="numeric"
                   value={factor}
                   onChange={(e) => edit({ factor: e.target.value, reason })}
-                  placeholder="仅填正整数"
+                  placeholder={tx('仅填正整数')}
                   maxLength={16}
                 />
               </label>
               {/^[1-9]\d*$/.test(factor) && (
                 <p>
-                  折算后为{' '}
+                  {tx('折算后为')}{' '}
                   {(
                     BigInt(
-                      [...g.old, ...g.current].find((r) => r.unit === '箱')!
-                        .qty,
+                      [...g.old, ...g.current].find(
+                        (r) => unitKind(r.unit) === '箱',
+                      )!.qty,
                     ) * BigInt(factor)
                   ).toString()}{' '}
-                  件
+                  {tx('件')}
                 </p>
               )}
             </>
           )}
           <label>
-            确认依据
+            {tx('确认依据')}
             <input
               value={reason}
               onChange={(e) => edit({ reason: e.target.value, factor })}
               maxLength={200}
               placeholder={
                 isSum
-                  ? '例如，已核实 A、B 为独立仓位'
-                  : '例如，本期供应商包装清单'
+                  ? tx('例如，已核实 A、B 为独立仓位')
+                  : tx('例如，本期供应商包装清单')
               }
             />
           </label>
           {error && <Banner>{error}</Banner>}
-          <small>填写内容仅在本次结果页暂存，确认后才会计入报告。</small>
+          <small>
+            {tx('填写内容仅在本次结果页暂存，确认后才会计入报告。')}
+          </small>
           <div className="buttons">
-            <button onClick={close}>保留待确认</button>
+            <button onClick={close}>{tx('保留待确认')}</button>
             <button className="primary" onClick={accept}>
-              {isSum ? '确认合计' : '确认换算'}
+              {isSum ? tx('确认合计') : tx('确认换算')}
             </button>
           </div>
         </div>
@@ -294,26 +305,30 @@ export function Results({
         ))}
       </div>
       {!groups.some((g) => g.old.length && g.current.length) && (
-        <Banner>{noOverlap}</Banner>
+        <Banner>{tx(noOverlap)}</Banner>
       )}
       {drafts.size > 0 && (
         <Banner>
-          有 {drafts.size} 组确认依据尚未提交，导出时仍按待确认处理。
+          {tx('有')} {drafts.size}{' '}
+          {tx('组确认依据尚未提交，导出时仍按待确认处理。')}
         </Banner>
       )}
       <div className="resultsTop">
         <div>
           <h2>
-            {counts.pending ? counts.pending + ' 组待确认' : '已全部核对'}
+            {counts.pending
+              ? counts.pending + tx(' 组待确认')
+              : tx('已全部核对')}
           </h2>
           <p>
-            共 {groups.length} 组 · 人工确认{' '}
-            {groups.filter((g) => g.decision).length} 组 · 数量按件比较
+            {tx('共')} {groups.length} {tx('组 · 人工确认')}{' '}
+            {groups.filter((g) => g.decision).length} {tx('组 · 数量按件比较')}
           </p>
         </div>
         <div className="meter">
           <small>
-            已判定 {groups.length - counts.pending} / {groups.length} 组
+            {tx('已判定')} {groups.length - counts.pending} / {groups.length}{' '}
+            {tx('组')}
           </small>
           <progress max={100} value={progress} />
         </div>
@@ -329,13 +344,13 @@ export function Results({
         <label className="search">
           <Search size={17} />
           <input
-            aria-label="搜索物料号或门店"
+            aria-label={tx('搜索物料号或门店')}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value)
               setPage(0)
             }}
-            placeholder="搜索物料号或门店"
+            placeholder={tx('搜索物料号或门店')}
           />
         </label>
       </div>
@@ -352,13 +367,13 @@ export function Results({
               setPage(0)
             }}
           >
-            {k === 'all' ? '全部' : labels[k]}{' '}
+            {k === 'all' ? tx('全部') : labels[k]}{' '}
             <b>{k === 'all' ? groups.length : counts[k]}</b>
           </button>
         ))}
         {causes.length > 0 && (
           <select
-            aria-label="异常类型"
+            aria-label={tx('异常类型')}
             value={kindActive}
             onChange={(e) => {
               toggle(false)
@@ -367,7 +382,7 @@ export function Results({
               setPage(0)
             }}
           >
-            <option value="">按异常类型筛选</option>
+            <option value="">{tx('按异常类型筛选')}</option>
             {causes.map((c) => (
               <option key={c} value={c}>
                 {c}
@@ -378,7 +393,7 @@ export function Results({
       </div>
       {(only || query || kindActive || filter !== 'all') && (
         <div className="filterInfo">
-          当前显示 {items.length} 组
+          {tx('当前显示')} {items.length} {tx('组')}
           <button
             className="bare"
             onClick={() => {
@@ -389,7 +404,7 @@ export function Results({
               setKind('')
             }}
           >
-            重置筛选
+            {tx('重置筛选')}
           </button>
         </div>
       )}
@@ -400,13 +415,13 @@ export function Results({
         <table className="results">
           <thead>
             <tr>
-              <th>物料号</th>
-              <th>门店</th>
-              <th>上期原值</th>
-              <th>本期原值</th>
-              <th>差值（件）</th>
-              <th>状态与原因</th>
-              <th>原行与依据</th>
+              <th>{tx('物料号')}</th>
+              <th>{tx('门店')}</th>
+              <th>{tx('上期原值')}</th>
+              <th>{tx('本期原值')}</th>
+              <th>{tx('差值（件）')}</th>
+              <th>{tx('状态与原因')}</th>
+              <th>{tx('原行与依据')}</th>
             </tr>
           </thead>
           <tbody>
@@ -418,12 +433,12 @@ export function Results({
                     ? g.after - g.before
                     : null
                 const action = g.decision
-                  ? '确认记录'
+                  ? tx('确认记录')
                   : g.action === 'sum'
-                    ? '查看拆仓'
+                    ? tx('查看拆仓')
                     : g.action === 'convert'
-                      ? '核实单位'
-                      : '查看原行'
+                      ? tx('核实单位')
+                      : tx('查看原行')
                 return (
                   <tr
                     key={index}
@@ -447,15 +462,17 @@ export function Results({
                           : labels[g.status]}
                       </span>
                       {g.status === 'pending' && (
-                        <small className="cause" title={g.issue}>
-                          {g.issue}
+                        <small className="cause" title={systemMessage(g.issue)}>
+                          {systemMessage(g.issue)}
                         </small>
                       )}
                       {g.decision && (
                         <small className="cause">
                           {g.action === 'sum'
-                            ? '独立仓位合计'
-                            : '按 ' + g.decision.factor + ' 件 / 箱换算'}
+                            ? tx('独立仓位合计')
+                            : tx('按 ') +
+                              g.decision.factor +
+                              tx(' 件 / 箱换算')}
                         </small>
                       )}
                     </td>
@@ -465,7 +482,7 @@ export function Results({
                         <ArrowUpRight size={15} />
                       </button>
                       {drafts.has(g) && (
-                        <small className="draft19">有草稿</small>
+                        <small className="draft19">{tx('有草稿')}</small>
                       )}
                     </td>
                   </tr>
@@ -475,23 +492,27 @@ export function Results({
         </table>
       </div>
       {!items.length && (
-        <div className="inner">当前筛选无记录。可清空搜索或切换到全部。</div>
+        <div className="inner">
+          {tx('当前筛选无记录。可清空搜索或切换到全部。')}
+        </div>
       )}
       {max > 0 && (
         <div className="buttons">
           <button disabled={!shown} onClick={() => setPage(shown - 1)}>
             <ChevronLeft />
-            上一页
+            {tx('上一页')}
           </button>
           <Jump page={shown} total={max + 1} go={setPage} />
           <button disabled={shown === max} onClick={() => setPage(shown + 1)}>
-            下一页
+            {tx('下一页')}
             <ChevronRight />
           </button>
         </div>
       )}
       <p className="legend">
-        — 表示缺少对应记录或尚未判定。报告包含全部分组，不受当前筛选影响。
+        {tx(
+          '— 表示缺少对应记录或尚未判定。报告包含全部分组，不受当前筛选影响。',
+        )}
       </p>
       {detail !== undefined && (
         <Detail

@@ -1,3 +1,4 @@
+import { msg as tx, locale, systemMessage } from './i18n'
 import { readFlat, flatName, excelNumber, checkNumericTokens } from './flat'
 import { describe } from './policy'
 import { column, rewrite } from './zipEdit'
@@ -46,11 +47,11 @@ function trimPadding(xml: string) {
   )) {
     if (outside(col, line))
       throw Error(
-        '第 ' +
+        tx('第 ') +
           line +
-          ' 行' +
-          (col ? ' ' + col + ' 列' : '') +
-          '超过范围。请拆分文件，每张表最多 30 列、50,000 行数据。',
+          tx(' 行') +
+          (col ? ' ' + col + tx(' 列') : '') +
+          tx('超过范围。请拆分文件，每张表最多 30 列、50,000 行数据。'),
       )
   }
   return cleaned
@@ -71,19 +72,19 @@ export async function preflight(
       new Set(entries.map((e) => e.filename)).size !== entries.length ||
       !entries.some((e) => e.filename === 'xl/workbook.xml')
     )
-      throw Error('不支持此工作簿结构。')
+      throw Error(tx('不支持此工作簿结构。'))
     const patches = new Map<string, string>()
     let plain = ''
     let expanded = 0
     for (const e of entries) {
       expanded += e.uncompressedSize
       if (expanded > 32 * 1024 * 1024 || !Number.isSafeInteger(expanded))
-        throw Error('工作簿展开后超过 32 MiB，请拆分文件。')
+        throw Error(tx('工作簿展开后超过 32 MiB，请拆分文件。'))
       if (
         e.encrypted ||
         /vbaproject\.bin$|^xl\/externalLinks\//i.test(e.filename)
       )
-        throw Error('不支持加密、宏或外部工作簿链接。')
+        throw Error(tx('不支持加密、宏或外部工作簿链接。'))
       if (e.directory || !/^xl\/worksheets\/sheet\d+\.xml$/i.test(e.filename))
         continue
       const xml = new TextDecoder('utf-8', { fatal: true }).decode(
@@ -115,7 +116,7 @@ export async function preflight(
             Number(area.split(':')[0].replace(/[A-Z]/g, '')) >
             50
         )
-          throw Error('合并区域过多或范围过大，请先另存为普通明细表。')
+          throw Error(tx('合并区域过多或范围过大，请先另存为普通明细表。'))
       }
       for (const match of xml.matchAll(
         /<(?:row|c)\b[^>]*?\br=["']([A-Z]*)(\d+)["']/g,
@@ -171,9 +172,9 @@ export async function readBook(
   buffer: ArrayBuffer,
   largeCsv = false,
 ): Promise<Book> {
-  if (buffer.byteLength > MAX_FILE) throw Error('单个文件不能超过 5 MiB。')
+  if (buffer.byteLength > MAX_FILE) throw Error(tx('单个文件不能超过 5 MiB。'))
   if (file.startsWith('~$'))
-    throw Error('这是 Excel 临时文件。请改选同目录中不带 ~$ 的原始文件。')
+    throw Error(tx('这是 Excel 临时文件。请改选同目录中不带 ~$ 的原始文件。'))
   const head = new Uint8Array(buffer, 0, Math.min(512, buffer.byteLength))
   const csv = /\.csv$/i.test(file)
   if (
@@ -182,10 +183,14 @@ export async function readBook(
     )
   )
     throw Error(
-      '可能是旧版 XLS 或加密工作簿。请在 Excel 中打开，另存为未加密的 XLSX 副本。',
+      tx(
+        '可能是旧版 XLS 或加密工作簿。请在 Excel 中打开，另存为未加密的 XLSX 副本。',
+      ),
     )
   if (csv && head[0] === 80 && head[1] === 75 && head[2] === 3 && head[3] === 4)
-    throw Error('该 CSV 实际为压缩文件或工作簿。请从来源重新导出 XLSX 或 CSV。')
+    throw Error(
+      tx('该 CSV 实际为压缩文件或工作簿。请从来源重新导出 XLSX 或 CSV。'),
+    )
   function checkPage(text: string) {
     if (
       /^\s*<(?:!doctype\s+html\b|html\b|head\b|body\b|table\b)[^>]*>(?![,;\t])/i.test(
@@ -193,7 +198,9 @@ export async function readBook(
       )
     )
       throw Error(
-        '文件内容像网页。请回到原系统登录并重新导出明细，或用 Excel 另存为 XLSX。',
+        tx(
+          '文件内容像网页。请回到原系统登录并重新导出明细，或用 Excel 另存为 XLSX。',
+        ),
       )
   }
   if (csv) {
@@ -212,21 +219,21 @@ export async function readBook(
         text = new TextDecoder(encoding, { fatal: true }).decode(buffer)
         if (!/[\u4e00-\u9fff]/u.test(text)) throw Error()
       } catch {
-        throw Error('无法识别编码，请另存为 CSV UTF-8 或 XLSX 后再试。')
+        throw Error(tx('无法识别编码，请另存为 CSV UTF-8 或 XLSX 后再试。'))
       }
     }
     checkPage(text.slice(0, 512))
     const sheet = parseCSV(text, largeCsv)
     sheet.restricted = encoding === 'gb18030'
     sheet.format =
-      (sheet.restricted ? '疑似 GBK / GB18030' : encoding.toUpperCase()) +
+      (sheet.restricted ? tx('疑似 GBK / GB18030') : encoding.toUpperCase()) +
       ' · ' +
       sheet.format
     return { file, sheets: [sheet] }
   }
   if (!/\.xlsx$/i.test(file))
     throw Error(
-      '只接受 XLSX 和 CSV。请在 Excel 中另存为 .xlsx，修改扩展名无效。',
+      tx('只接受 XLSX 和 CSV。请在 Excel 中另存为 .xlsx，修改扩展名无效。'),
     )
   checkPage(new TextDecoder().decode(head))
   const wb = new ExcelJS.Workbook()
@@ -240,8 +247,10 @@ export async function readBook(
   } catch (err) {
     const detail = (err as Error).message
     throw Error(
-      '无法读取 XLSX。' +
-        (/[\u4e00-\u9fa5]/.test(detail) ? detail : '请确认文件完整且未加密。'),
+      tx('无法读取 XLSX。') +
+        (/[\u4e00-\u9fa5]/.test(detail)
+          ? detail
+          : tx('请确认文件完整且未加密。')),
     )
   }
   let cells = 0
@@ -249,21 +258,21 @@ export async function readBook(
     .filter((s) => s.state === 'visible')
     .map((s) => {
       if (s.rowCount > 50050 || s.columnCount > 30)
-        throw Error('工作表超出读取范围，请拆分。')
+        throw Error(tx('工作表超出读取范围，请拆分。'))
       const rows: Row[] = []
       const notices = new Set<string>()
       if (s.autoFilter || s.columns?.some((c) => c.hidden))
-        notices.add('含隐藏或筛选区域，确认读取所有数据行')
+        notices.add(tx('含隐藏或筛选区域，确认读取所有数据行'))
       if (s.getTables().length)
-        notices.add('含 Excel 表格，请确认已包含筛选行并检查汇总行')
+        notices.add(tx('含 Excel 表格，请确认已包含筛选行并检查汇总行'))
       for (let i = 1; i <= s.rowCount; i++) {
         const row = s.getRow(i)
-        if (row.hidden) notices.add('含隐藏或筛选区域，确认读取所有数据行')
+        if (row.hidden) notices.add(tx('含隐藏或筛选区域，确认读取所有数据行'))
         const values: string[] = [],
           issues: Record<number, string> = {},
           numeric: number[] = []
         cells += row.cellCount
-        if (cells > 400000) throw Error('单文件超过 40 万个单元格。')
+        if (cells > 400000) throw Error(tx('单文件超过 40 万个单元格。'))
         for (let j = 1; j <= row.cellCount; j++) {
           const cell = row.getCell(j)
           const v = cell.value
@@ -277,10 +286,10 @@ export async function readBook(
             typeof v.text === 'string'
           ) {
             text = v.text
-            notices.add('超链接只比较显示文字，不比较链接地址')
+            notices.add(tx('超链接只比较显示文字，不比较链接地址'))
           } else if (typeof v === 'object' && v && 'error' in v) {
             text = String(v.error)
-            issues[j - 1] = 'Excel 错误 ' + text
+            issues[j - 1] = tx('Excel 错误 ') + text
           } else if (typeof v === 'number') {
             numeric.push(j - 1)
             text = excelNumber(v)
@@ -288,7 +297,7 @@ export async function readBook(
               cell.numFmt &&
               !/^(?:General|(?:#,##)?0(?:\.0+)?)$/.test(cell.numFmt)
             )
-              issues[j - 1] = '特殊数字格式'
+              issues[j - 1] = tx('特殊数字格式')
             else if (!Number.isSafeInteger(v) || Math.abs(v) >= 1e15)
               issues[j - 1] = '非整数或长编号'
           } else if (v !== null && v !== undefined) {
@@ -297,19 +306,19 @@ export async function readBook(
             else {
               issues[j - 1] =
                 cell.type === ExcelJS.ValueType.Formula
-                  ? '公式（未使用缓存值）'
+                  ? tx('公式（未使用缓存值）')
                   : cell.type === ExcelJS.ValueType.Date
                     ? '日期格式'
-                    : '非普通值'
+                    : tx('非普通值')
               text =
                 cell.type === ExcelJS.ValueType.Formula
-                  ? '[公式]'
+                  ? tx('[公式]')
                   : v instanceof Date && Number.isFinite(v.getTime())
                     ? v.toISOString().replace('T00:00:00.000Z', '')
-                    : '[特殊值]'
+                    : tx('[特殊值]')
             }
           }
-          if (text.length > 4096) throw Error('单元格长度超过 4096 字符。')
+          if (text.length > 4096) throw Error(tx('单元格长度超过 4096 字符。'))
           values.push(text)
         }
         rows.push({
@@ -328,7 +337,7 @@ export async function readBook(
       }
     })
     .filter((s) => s.rows.length)
-  if (!sheets.length) throw Error('没有可读取的可见工作表。')
+  if (!sheets.length) throw Error(tx('没有可读取的可见工作表。'))
   return { file, sheets }
 }
 
@@ -338,70 +347,72 @@ function fill(color: string): ExcelJS.FillPattern {
 export async function report(groups: Group[], sources: string[]) {
   const book = new ExcelJS.Workbook()
   const counts = totals(groups)
-  const overview = book.addWorksheet('摘要')
-  const details = book.addWorksheet('复核明细')
-  const notes = book.addWorksheet('人工确认记录')
-  const byGroup = book.addWorksheet('分组结果')
-  const pending = book.addWorksheet('待确认清单')
+  const overview = book.addWorksheet(tx('摘要'))
+  const details = book.addWorksheet(tx('复核明细'))
+  const notes = book.addWorksheet(tx('人工确认记录'))
+  const byGroup = book.addWorksheet(tx('分组结果'))
+  const pending = book.addWorksheet(tx('待确认清单'))
   byGroup.addRow([
-    '物料号',
-    '门店',
-    '上期（件）',
-    '本期（件）',
-    '净变化（件）',
-    '结果',
-    '判定方式',
-    '上期行号',
-    '本期行号',
+    tx('物料号'),
+    tx('门店'),
+    tx('上期（件）'),
+    tx('本期（件）'),
+    tx('净变化（件）'),
+    tx('结果'),
+    tx('判定方式'),
+    tx('上期行号'),
+    tx('本期行号'),
   ])
   pending.addRow([
-    '物料号',
-    '门店',
-    '问题类型',
-    '核实事项',
-    '上期行号',
-    '本期行号',
+    tx('物料号'),
+    tx('门店'),
+    tx('问题类型'),
+    tx('核实事项'),
+    tx('上期行号'),
+    tx('本期行号'),
   ])
   overview.addRows([
-    ['门店库存复核', counts.pending ? '含待确认项' : '已全部核对'],
-    ['上期', sources[0]],
-    ['本期', sources[1]],
-    ['规则参考', sources[2] || '本次手动设置'],
-    ['时间', new Date().toISOString()],
-    ['合计组数', groups.length],
-    ['已判定组数', groups.length - counts.pending],
-    ['人工确认组数', groups.filter((g) => g.decision).length],
+    [tx('门店库存复核'), counts.pending ? tx('含待确认项') : tx('已全部核对')],
+    [tx('上期'), sources[0]],
+    [tx('本期'), sources[1]],
+    [tx('规则参考'), sources[2] || tx('本次手动设置')],
+    [tx('时间'), new Date().toISOString()],
+    [tx('合计组数'), groups.length],
+    [tx('已判定组数'), groups.length - counts.pending],
+    [tx('人工确认组数'), groups.filter((g) => g.decision).length],
     ...Object.entries(counts).map(([key, n]) => [labels[key as Status], n]),
     [
-      '说明',
-      '先查看分组结果，每组只计一次。待确认清单列出仍须核实的原行。复核明细按原行展开，折算量仅在首行显示。空白表示未确定或不存在。',
+      tx('说明'),
+      tx(
+        '先查看分组结果，每组只计一次。待确认清单列出仍须核实的原行。复核明细按原行展开，折算量仅在首行显示。空白表示未确定或不存在。',
+      ),
     ],
   ])
   if (!groups.some((g) => g.old.length && g.current.length))
-    overview.addRow(['请核实', noOverlap])
+    overview.addRow([tx('请核实'), tx(noOverlap)])
   details.addRow([
-    '物料号',
-    '门店',
-    '组状态',
-    '期别',
-    '原行',
-    '仓位',
-    '数量原值',
-    '原单位',
-    '上期合计（件）',
-    '本期合计（件）',
-    '差值（件）',
-    '说明',
+    tx('物料号'),
+    tx('门店'),
+    tx('组状态'),
+    tx('期别'),
+    tx('原行'),
+    tx('仓位'),
+    tx('数量原值'),
+    tx('原单位'),
+    tx('上期合计（件）'),
+    tx('本期合计（件）'),
+    tx('差值（件）'),
+    tx('说明'),
   ])
   notes.addRow([
-    '物料号',
-    '门店',
-    '操作',
-    '每箱件数',
-    '确认依据',
-    '上期原行',
-    '本期原行',
-    '确认时间（UTC）',
+    tx('物料号'),
+    tx('门店'),
+    tx('操作'),
+    tx('每箱件数'),
+    tx('确认依据'),
+    tx('上期原行'),
+    tx('本期原行'),
+    tx('确认时间（UTC）'),
   ])
   for (const g of groups) {
     let first = true
@@ -410,9 +421,9 @@ export async function report(groups: Group[], sources: string[]) {
         ? String(g.after - g.before)
         : ''
     const lines = (rows: Group['old']) => {
-      const ids = rows.map((r) => r.line).join('、')
+      const ids = rows.map((r) => r.line).join(tx('、'))
       return ids.length > 32000
-        ? '详见复核明细（' + rows.length + ' 行）'
+        ? tx('详见复核明细（') + rows.length + tx(' 行）')
         : ids || '—'
     }
     const from = lines(g.old),
@@ -428,11 +439,11 @@ export async function report(groups: Group[], sources: string[]) {
       labels[g.status],
       g.decision
         ? g.action === 'sum'
-          ? '人工合计'
-          : '人工换算'
+          ? tx('人工合计')
+          : tx('人工换算')
         : g.status === 'pending'
           ? issueLabel(g)
-          : '直接匹配',
+          : tx('直接匹配'),
       from,
       to,
     ])
@@ -449,7 +460,7 @@ export async function report(groups: Group[], sources: string[]) {
         g.id,
         g.store,
         issueLabel(g),
-        g.issue,
+        systemMessage(g.issue),
         from,
         to,
       ])
@@ -462,7 +473,7 @@ export async function report(groups: Group[], sources: string[]) {
           g.id,
           g.store,
           labels[g.status],
-          index ? '本期' : '上期',
+          index ? tx('本期') : tx('上期'),
           r.line,
           r.bin,
           r.qty,
@@ -470,7 +481,7 @@ export async function report(groups: Group[], sources: string[]) {
           first ? g.before?.toString() : '',
           first ? g.after?.toString() : '',
           first ? diff : '',
-          g.decision?.reason ?? r.issue ?? g.issue ?? '',
+          g.decision?.reason ?? systemMessage(r.issue ?? g.issue),
         ])
         first = false
       }
@@ -479,7 +490,7 @@ export async function report(groups: Group[], sources: string[]) {
       notes.addRow([
         g.id,
         g.store,
-        g.action === 'sum' ? '仓位合计' : '箱规换算',
+        g.action === 'sum' ? tx('仓位合计') : tx('箱规换算'),
         g.decision.factor?.toString() ?? '',
         g.decision.reason,
         from,
@@ -513,16 +524,21 @@ export async function report(groups: Group[], sources: string[]) {
       fitToHeight: 0,
       printTitlesRow: '1:1',
     }
-    sheet.headerFooter.oddFooter = '&L核表记  /  ' + sheet.name + '&R&P / &N'
+    sheet.headerFooter.oddFooter =
+      tx('&L核表记  /  ') + sheet.name + '&R&P / &N'
     sheet.columns.forEach((column, j) => {
-      column.width = widths[i][j] ?? 18
+      column.width = Math.max(widths[i][j] ?? 18, locale() === 'en' ? 19 : 0)
     })
     const hdr = sheet.getRow(1)
     hdr.height = 30
     hdr.eachCell((cell) => {
       cell.fill = fill(colors[i])
       cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 }
-      cell.alignment = { vertical: 'middle', horizontal: 'center' }
+      cell.alignment = {
+        vertical: 'middle',
+        horizontal: 'center',
+        wrapText: true,
+      }
     })
     if (i > 0 && sheet.rowCount > 1)
       sheet.autoFilter = {
@@ -536,7 +552,7 @@ export async function report(groups: Group[], sources: string[]) {
     row.getCell(1).font = { bold: true, color: { argb: 'FF214755' } }
     row.getCell(1).fill = fill('DFECEF')
     row.getCell(2).fill = fill(
-      row.getCell(1).text === '待确认' && counts.pending
+      row.getCell(1).text === tx('待确认') && counts.pending
         ? 'FFF0C9'
         : i % 2
           ? 'F1F7F8'
@@ -569,7 +585,7 @@ export async function report(groups: Group[], sources: string[]) {
 export function escaped(s: string) {
   if (!/[\x00-\x1f&<>]|_x[0-9a-f]{4}_/i.test(s)) return s
   if (/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(s))
-    throw Error('字段含 Excel 不支持的控制字符，请清理后导出。')
+    throw Error(tx('字段含 Excel 不支持的控制字符，请清理后导出。'))
   return s
     .replace(/_x([0-9a-fA-F]{4})_/g, '_x005F_x$1_')
     .replaceAll('&', '&amp;')
@@ -585,8 +601,8 @@ export async function generalReport(
   progress?: (done: number, total: number) => void,
 ) {
   const book = new ExcelJS.Workbook()
-  const summary = book.addWorksheet('摘要'),
-    sheet = book.addWorksheet('新旧对照')
+  const summary = book.addWorksheet(tx('摘要')),
+    sheet = book.addWorksheet(tx('新旧对照'))
   const keys = indices(plan, 'key'),
     vals = indices(plan, 'value')
   const rawKeys = keys.filter(
@@ -613,44 +629,64 @@ export async function generalReport(
     totalGroups++
   }
   summary.addRows([
-    ['通用核对', '核表记 · 全部分组'],
-    ['上期', sources[0]],
-    ['本期', sources[1]],
-    ['总组数', totalGroups],
+    [tx('通用核对'), tx('核表记 · 全部分组')],
+    [tx('上期'), sources[0]],
+    [tx('本期'), sources[1]],
+    [tx('总组数'), totalGroups],
     ...Object.entries(names).map(([s, name]) => [name, totals[s]]),
-    ['规则内一致', accepted + ' 组含原值不同但规则判为一致的字段'],
-    ['判定', '重复组逐行列出，不自动配对。空白值与不存在的行可用源行号区分。'],
-    ['字段用途', '上期 → 本期', '比较规则'],
+    [tx('规则内一致'), accepted + tx(' 组含原值不同但规则判为一致的字段')],
+    [
+      tx('判定'),
+      tx('重复组逐行列出，不自动配对。空白值与不存在的行可用源行号区分。'),
+    ],
+    [tx('字段用途'), tx('上期 → 本期'), tx('比较规则')],
     ...plan.map((p, i) => [
-      p.role === 'skip' ? '忽略' : p.role === 'key' ? '匹配' : '对比',
+      p.role === 'skip'
+        ? tx('忽略')
+        : p.role === 'key'
+          ? tx('匹配')
+          : tx('对比'),
       grids[0].headers[i] +
         (p.role === 'skip' ? '' : ' → ' + grids[1].headers[p.to]),
       p.role === 'skip' ? '' : describe(p.options),
     ]),
   ])
   const { unused } = scope(grids, plan, [])
-  summary.addRow(['两期均有记录的组数', shared])
-  if (!shared) summary.addRow(['请核实', noOverlap])
-  for (const name of unused) summary.addRow(['本期未参与核对', name])
+  summary.addRow([tx('两期均有记录的组数'), shared])
+  if (!shared) summary.addRow([tx('请核实'), tx(noOverlap)])
+  for (const name of unused) summary.addRow([tx('本期未参与核对'), name])
   sheet.addRow([
-    '状态',
-    '上期行',
-    '本期行',
-    '说明 / 变化字段',
+    tx('状态'),
+    tx('上期行'),
+    tx('本期行'),
+    tx('说明 / 变化字段'),
     ...keys.map((i) => grids[0].headers[i]),
     ...vals.flatMap((i) => [
-      '旧 · ' + grids[0].headers[i],
-      '新 · ' + grids[1].headers[plan[i].to],
+      tx('旧 · ') + grids[0].headers[i],
+      tx('新 · ') + grids[1].headers[plan[i].to],
     ]),
     ...rawKeys.flatMap((i) => [
-      '上期原值 · ' + grids[0].headers[i],
-      '本期原值 · ' + grids[1].headers[plan[i].to],
+      tx('上期原值 · ') + grids[0].headers[i],
+      tx('本期原值 · ') + grids[1].headers[plan[i].to],
     ]),
   ])
   for (const s of [sheet, summary]) {
     s.views = [{ state: 'frozen', xSplit: s === sheet ? 3 : 1, ySplit: 1 }]
     s.columns.forEach((c, i) => {
-      c.width = s === summary ? (i ? 58 : 18) : i < 3 ? 12 : i === 3 ? 42 : 22
+      c.width =
+        s === summary
+          ? i
+            ? 64
+            : 23
+          : i < 3
+            ? locale() === 'en'
+              ? 21
+              : 12
+            : i === 3
+              ? 42
+              : locale() === 'en'
+                ? 36
+                : 22
     })
     const h = s.getRow(1)
     h.height = 26
@@ -677,7 +713,7 @@ export async function generalReport(
       (m) => m[1],
     )
     if (begin < 0 || end < 0 || styles.length !== 3)
-      throw Error('无法构建报告样式。')
+      throw Error(tx('无法构建报告样式。'))
     function* generate() {
       yield xml
         .slice(0, begin)
@@ -688,17 +724,17 @@ export async function generalReport(
       let n = 1
       for (const r of rows()) {
         const msg = [
-          r.issue,
-          r.diff.map((i) => grids[0].headers[i]).join('、'),
+          systemMessage(r.issue),
+          r.diff.map((i) => grids[0].headers[i]).join(tx('、')),
           r.accepted?.length
-            ? '规则内一致 · ' +
-              r.accepted.map((i) => grids[0].headers[i]).join('、')
+            ? tx('规则内一致 · ') +
+              r.accepted.map((i) => grids[0].headers[i]).join(tx('、'))
             : '',
         ]
           .filter(Boolean)
           .join(' / ')
         if (msg.length > 32767)
-          throw Error('字段说明超出 Excel 单元格长度限制，请缩短列名。')
+          throw Error(tx('字段说明超出 Excel 单元格长度限制，请缩短列名。'))
         const add = (a?: number, b?: number) => {
           const left = a === undefined ? undefined : grids[0].rows[a],
             right = b === undefined ? undefined : grids[1].rows[b]

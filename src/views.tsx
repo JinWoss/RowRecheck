@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import { findFooter } from './footer'
 import { valueIssue } from './general'
 import { Dialog } from './Results'
@@ -106,11 +107,13 @@ export function toGrid(input: Input, general = false) {
 export function rangeLabel(input: Input) {
   const last = input.line + (input.depth ?? 1) - 1
   return (
-    '表头第 ' +
+    tx('表头第 ') +
     input.line +
     (last > input.line ? '–' + last : '') +
-    ' 行' +
-    (input.end !== undefined ? ' · 截止第 ' + input.end + ' 行' : '')
+    tx('行号后缀') +
+    (input.end !== undefined
+      ? tx(' · 截止第 ') + input.end + tx('行号后缀')
+      : '')
   )
 }
 function visibleRows(input: Input) {
@@ -153,13 +156,13 @@ function WorkbookPreview({
   )
   const size = 50
   return (
-    <Dialog title={'工作表预览 · ' + sheet.name} close={close}>
+    <Dialog title={tx('工作表预览 · ') + sheet.name} close={close}>
       <div className="preview17">
         <div className="previewBar">
           <input
-            aria-label="搜索预览"
+            aria-label={tx('搜索预览')}
             type="search"
-            placeholder="搜索任意单元格"
+            placeholder={tx('搜索任意单元格')}
             value={q}
             onChange={(e) => {
               search(e.target.value)
@@ -167,16 +170,16 @@ function WorkbookPreview({
             }}
           />
           <span>
-            {rangeLabel(input)} · {matches.length} 行数据
+            {rangeLabel(input)} · {matches.length} {tx('行数据')}
           </span>
         </div>
         <div className="scroll" key={page + '-' + q}>
           <table>
             <thead>
               <tr>
-                <th>原行</th>
+                <th>{tx('原行')}</th>
                 {labels.map((x, j) => (
-                  <th key={j}>{x || '空白列'}</th>
+                  <th key={j}>{x || tx('空白列')}</th>
                 ))}
               </tr>
             </thead>
@@ -197,19 +200,19 @@ function WorkbookPreview({
               ))}
             </tbody>
           </table>
-          {!matches.length && <p>没有符合条件的数据。</p>}
+          {!matches.length && <p>{tx('没有符合条件的数据。')}</p>}
         </div>
         {matches.length > size && (
           <div className="turn">
             <button disabled={!page} onClick={() => turn(page - 1)}>
-              上一页
+              {tx('上一页')}
             </button>
             {page + 1} / {Math.ceil(matches.length / size)}
             <button
               disabled={(page + 1) * size >= matches.length}
               onClick={() => turn(page + 1)}
             >
-              下一页
+              {tx('下一页')}
             </button>
           </div>
         )}
@@ -343,7 +346,7 @@ function FileSlot({
   const [drag, setDrag] = useState(false)
   const [many, multiple] = useState(false)
   const ref = useRef<HTMLInputElement>(null)
-  const which = side ? '本期' : '上期'
+  const which = side ? tx('本期') : tx('上期')
   const sheet = input?.book.sheets[input.index]
   const selectedCount = useMemo(
     () => (input ? visibleRows(input).length : 0),
@@ -363,13 +366,13 @@ function FileSlot({
         <span className={'letter l' + side}>{side ? 'B' : 'A'}</span>
         <h2>
           {which}
-          {general ? '表格' : '库存'}
+          {general ? tx('表格') : tx('库存')}
         </h2>
-        <span className="light">{side ? '待核对' : '作为基准'}</span>
+        <span className="light">{side ? tx('待核对') : tx('作为基准')}</span>
         {input && (
           <button
             className="bare push"
-            aria-label={'移除' + which}
+            aria-label={tx('移除') + which}
             onClick={() => update()}
           >
             <X size={18} />
@@ -379,7 +382,7 @@ function FileSlot({
       <input
         ref={ref}
         type="file"
-        aria-label={which + '文件'}
+        aria-label={which + tx('期别分隔') + tx('文件')}
         hidden
         accept=".xlsx,.csv"
         onChange={(e) => {
@@ -408,13 +411,16 @@ function FileSlot({
           >
             <SheetArt side={side} />
             <strong>
-              拖入{which}文件，或<span>选择文件</span>
+              {tx('拖入')}
+              {which}
+              {tx('文件，或')}
+              <span>{tx('选择文件')}</span>
             </strong>
-            <small>支持 XLSX、CSV　·　每份最多 5 MiB</small>
+            <small>{tx('支持 XLSX、CSV · 每份最多 5 MiB')}</small>
           </button>
           {many && (
             <Banner>
-              每个位置只能放一份文件。请把上期拖到左侧，本期拖到右侧。
+              {tx('每个位置只能放一份文件。请把上期拖到左侧，本期拖到右侧。')}
             </Banner>
           )}
           {other && other.book.sheets.length > 1 && (
@@ -435,7 +441,10 @@ function FileSlot({
                 })
               }}
             >
-              <FilesIcon />从{side ? '上期' : '本期'}工作簿选择
+              <FilesIcon />
+              {tx('从')}
+              {side ? tx('上期') : tx('本期')}
+              {tx('工作簿选择')}
             </button>
           )}
         </>
@@ -446,22 +455,22 @@ function FileSlot({
             <b title={input.book.file}>{input.book.file}</b>
             <button
               className="bare enlarge17"
-              aria-label={'展开' + which + '预览'}
-              title="展开预览"
+              aria-label={tx('展开') + which + tx('预览')}
+              title={tx('展开预览')}
               onClick={() => expand(true)}
             >
               <Maximize2 />
             </button>
             <button className="bare push" onClick={() => ref.current?.click()}>
               <UploadCloud size={16} />
-              替换
+              {tx('替换')}
             </button>
           </div>
           <div className="formrow">
             <label>
-              工作表
+              {tx('工作表')}
               <select
-                aria-label={which + '工作表'}
+                aria-label={which + tx('期别分隔') + tx('工作表')}
                 value={input.index}
                 onChange={(e) => {
                   const index = +e.target.value
@@ -486,9 +495,9 @@ function FileSlot({
               </select>
             </label>
             <label>
-              表头起始行
+              {tx('表头起始行')}
               <select
-                aria-label={which + '表头起始行'}
+                aria-label={which + tx('期别分隔') + tx('表头起始行')}
                 value={input.line}
                 onChange={(e) =>
                   update({ ...input, line: +e.target.value, ack: false })
@@ -501,13 +510,15 @@ function FileSlot({
                 ))}
               </select>
             </label>
-            <small>{selectedCount.toLocaleString()} 行数据</small>
+            <small>
+              {selectedCount.toLocaleString()} {tx('行数据')}
+            </small>
           </div>
           <div className="range18">
             <label>
-              表头行数
+              {tx('表头行数')}
               <select
-                aria-label={which + '表头行数'}
+                aria-label={which + tx('期别分隔') + tx('表头行数')}
                 value={input.depth ?? 1}
                 onChange={(e) =>
                   update({
@@ -519,21 +530,21 @@ function FileSlot({
               >
                 {[1, 2, 3, 4].map((n) => (
                   <option key={n} value={n}>
-                    {n} 行
+                    {n} {tx('行')}
                   </option>
                 ))}
               </select>
             </label>
             <label>
-              截止行
+              {tx('截止行')}
               <input
                 type="number"
                 min={input.line + (input.depth ?? 1)}
                 max={last}
                 step={1}
-                placeholder={'末行 ' + last}
+                placeholder={tx('末行 ') + last}
                 value={input.end ?? ''}
-                aria-label={which + '截止行'}
+                aria-label={which + tx('期别分隔') + tx('截止行')}
                 onChange={(e) =>
                   update({
                     ...input,
@@ -553,22 +564,25 @@ function FileSlot({
                   update({ ...input, depth: 1, end: undefined, ack: false })
                 }
               >
-                重置
+                {tx('重置')}
               </button>
             )}
           </div>
           {tail && (input.end === undefined || input.end === tail.line - 1) && (
             <div className="tailHint">
               <span>
-                第 {tail.line} 行疑似{tail.label}。
+                {tx('第')} {tail.line} {tx('行疑似')}
+                {tail.label}。
                 {input.end === undefined
-                  ? '确认后可排除此行及后续内容。'
-                  : '已排除此行及后续内容。'}
+                  ? tx('确认后可排除此行及后续内容。')
+                  : tx('已排除此行及后续内容。')}
               </span>
               <button
                 type="button"
                 aria-label={
-                  (input.end === undefined ? '排除' : '恢复') + which + '表尾'
+                  (input.end === undefined ? tx('排除') : tx('恢复')) +
+                  which +
+                  tx('表尾')
                 }
                 onClick={() =>
                   update({
@@ -578,7 +592,7 @@ function FileSlot({
                   })
                 }
               >
-                {input.end === undefined ? '排除表尾' : '恢复表尾'}
+                {input.end === undefined ? tx('排除表尾') : tx('恢复表尾')}
               </button>
             </div>
           )}
@@ -592,13 +606,15 @@ function FileSlot({
               (!Number.isInteger(input.end) ||
                 input.end < input.line + (input.depth ?? 1) ||
                 input.end > (last ?? 0)) ? (
-                <span className="bad">截止行须在表头之后，且不超过末行。</span>
+                <span className="bad">
+                  {tx('截止行须在表头之后，且不超过末行。')}
+                </span>
               ) : (
                 <span>
-                  核对第 {input.line + (input.depth ?? 1)}–{input.end ?? last}{' '}
-                  行
+                  {tx('核对第')} {input.line + (input.depth ?? 1)}–
+                  {input.end ?? last} {tx('行')}
                   {input.end !== undefined && last && last > input.end
-                    ? '，排除末尾 ' + (last - input.end) + ' 行'
+                    ? tx('，排除末尾 ') + (last - input.end) + tx(' 行')
                     : ''}
                 </span>
               )}
@@ -616,9 +632,9 @@ function FileSlot({
                 onChange={(e) => update({ ...input, ack: e.target.checked })}
               />
               {sheet.format
-                ? '已检查预览，中文编码正确，无乱码'
-                : sheet.notices?.join('。') ||
-                  '含隐藏或筛选区域，确认读取所有数据行'}
+                ? tx('已检查预览，中文编码正确，无乱码')
+                : sheet.notices?.join(tx('。')) ||
+                  tx('含隐藏或筛选区域，确认读取所有数据行')}
             </label>
           )}
         </>
@@ -654,8 +670,8 @@ export function Files({
       ))}
       <button
         className="swap"
-        title="互换期别"
-        aria-label="互换期别"
+        title={tx('互换期别')}
+        aria-label={tx('互换期别')}
         onClick={swap}
       >
         <ArrowLeftRight size={18} />
@@ -669,7 +685,7 @@ export function mappingError(grids: Grid[], maps: Mapping[]) {
     try {
       validate(grids[i], maps[i])
     } catch (e) {
-      return (i ? '本期' : '上期') + ' · ' + (e as Error).message
+      return (i ? tx('本期') : tx('上期')) + ' · ' + (e as Error).message
     }
   }
   return ''
@@ -687,29 +703,31 @@ export function MappingView({
 }) {
   const error = mappingError(grids, maps)
   const tips = {
-    id: '保留原文与前导零',
-    store: '和物料号一起匹配',
-    bin: '可选，核对拆仓明细',
-    qty: '非负整数，空白不补零',
-    unit: '基准为件，其他单位待确认',
+    id: tx('保留原文与前导零'),
+    store: tx('和物料号一起匹配'),
+    bin: tx('可选，核对拆仓明细'),
+    qty: tx('非负整数，空白不补零'),
+    unit: tx('基准为件，其他单位待确认'),
   }
   return (
     <div className="layout">
       <div className="wide">
         <div className="inner">
-          <h2>确认两份表的列</h2>
+          <h2>{tx('确认两份表的列')}</h2>
           <p>
-            自动推荐仅依据列名。请结合原值确认，不要将价格或数量用作物料号。
+            {tx(
+              '自动推荐仅依据列名。请结合原值确认，不要将价格或数量用作物料号。',
+            )}
           </p>
         </div>
         <div className="scroll">
           <table className="mapping">
             <thead>
               <tr>
-                <th>字段</th>
-                <th>上期列</th>
-                <th>本期列</th>
-                <th>处理方式</th>
+                <th>{tx('字段')}</th>
+                <th>{tx('上期列')}</th>
+                <th>{tx('本期列')}</th>
+                <th>{tx('处理方式')}</th>
               </tr>
             </thead>
             <tbody>
@@ -723,16 +741,16 @@ export function MappingView({
                     return (
                       <td key={i}>
                         <select
-                          aria-label={(i ? '本期' : '上期') + roles[k]}
+                          aria-label={(i ? tx('本期') : tx('上期')) + roles[k]}
                           value={n}
                           onChange={(e) => update(i, k, Number(e.target.value))}
                         >
                           <option value={-1}>
-                            {k === 'bin' ? '不使用' : '请选择'}
+                            {k === 'bin' ? tx('不使用') : tx('请选择')}
                           </option>
                           {grids[i].headers.map((h, j) => (
                             <option key={j} value={j} disabled={!h}>
-                              {j + 1} · {h || '空白列'}
+                              {j + 1} · {h || tx('空白列')}
                             </option>
                           ))}
                         </select>
@@ -740,7 +758,7 @@ export function MappingView({
                           <small className="sample">
                             {grids[i].rows
                               .slice(0, 2)
-                              .map((r) => r.values[n] || '空')
+                              .map((r) => r.values[n] || tx('空'))
                               .join(' / ')}
                           </small>
                         )}
@@ -757,16 +775,18 @@ export function MappingView({
           <Banner>{error}</Banner>
         ) : (
           <Banner ok>
-            匹配列可用。上期 {grids[0].rows.length} 行，本期{' '}
-            {grids[1].rows.length} 行，忽略 {grids[0].blanks + grids[1].blanks}{' '}
-            个空行。
+            {tx('匹配列可用。上期')} {grids[0].rows.length} {tx('行，本期')}{' '}
+            {grids[1].rows.length} {tx('行，忽略')}{' '}
+            {grids[0].blanks + grids[1].blanks} {tx('个空行。')}
           </Banner>
         )}
       </div>
       <aside>
         <ScanLine />
-        <h2>按物料号和门店核对</h2>
-        <p>两期按这两列组合寻找同一组库存。行号和仓位顺序改变不影响匹配。</p>
+        <h2>{tx('按物料号和门店核对')}</h2>
+        <p>
+          {tx('两期按这两列组合寻找同一组库存。行号和仓位顺序改变不影响匹配。')}
+        </p>
         {warning && <Banner>{warning}</Banner>}
         {grids.map((g, i) => {
           const m = maps[i],
@@ -779,23 +799,23 @@ export function MappingView({
           return (
             <div key={i} className="summary">
               <b>
-                {i ? '本期' : '上期'} · {g.rows.length} 行
+                {i ? tx('本期') : tx('上期')} · {g.rows.length} {tx('行')}
               </b>
               <p>
                 {error
-                  ? '请先处理列映射和身份问题'
+                  ? tx('请先处理列映射和身份问题')
                   : ids.size +
-                    ' 种物料，' +
+                    tx(' 种物料，') +
                     keys.size +
-                    ' 个门店物料组合' +
+                    tx(' 个门店物料组合') +
                     (g.rows.length > keys.size
-                      ? '。有重复组合，稍后单独确认。'
+                      ? tx('。有重复组合，稍后单独确认。')
                       : '。')}
               </p>
             </div>
           )
         })}
-        <p>纯数字编码可能已被 Excel 去掉前导零。请先核实原始编号。</p>
+        <p>{tx('纯数字编码可能已被 Excel 去掉前导零。请先核实原始编号。')}</p>
       </aside>
     </div>
   )

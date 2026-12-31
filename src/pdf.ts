@@ -1,3 +1,4 @@
+import { msg as tx, defaultTitle, locale, dateLocale } from './i18n'
 import { fileLabel, rollup, rowState, type TaskRow } from './batch'
 import type { Single } from './archive'
 import type { Layout } from './layout'
@@ -13,7 +14,7 @@ export async function normalizeLogo(file: File) {
     !['image/png', 'image/jpeg'].includes(file.type) ||
     file.size > 1024 * 1024
   )
-    throw Error('请选择 1 MiB 以内的 PNG 或 JPEG。')
+    throw Error(tx('请选择 1 MiB 以内的 PNG 或 JPEG。'))
   const reader = new FileReader()
   const url = await new Promise<string>((yes, no) => {
     reader.onload = () => yes(String(reader.result))
@@ -21,7 +22,7 @@ export async function normalizeLogo(file: File) {
     reader.readAsDataURL(file)
   })
   const im = await imageOf(url)
-  if (im.width * im.height > 16000000) throw Error('标识分辨率过大。')
+  if (im.width * im.height > 16000000) throw Error(tx('标识分辨率过大。'))
   const c = document.createElement('canvas')
   c.width = 384
   c.height = 128
@@ -110,18 +111,33 @@ export async function renderBrief(
     }
     text(line, x, y)
   }
-  const date = new Date().toLocaleString('zh-CN', { hour12: false })
+  const date = new Date().toLocaleString(dateLocale(), { hour12: false })
   for (let page = 0; page < count; page++) {
     sheets.push([])
     rect(0, 0, 595, 842, 'white')
     rect(0, 0, 595, 6, brand)
     if (logo) pen.drawImage(logo, 448, 24, 108, 36)
-    text(l.company || '核表记  /  RowRecheck', 39, 44, 12, brand, true, 400)
-    text(l.title, 39, 83, 20, '#163246', true, 515)
-    text('核对简报    ' + date, 40, 107, 9, '#526b7c')
-    text('第 ' + (page + 1) + ' / ' + count + ' 页', 475, 107, 9, '#526b7c')
+    text(l.company || tx('核表记  /  RowRecheck'), 39, 44, 12, brand, true, 400)
+    text(defaultTitle(l.title), 39, 83, 20, '#163246', true, 515)
+    text(tx('核对简报    ') + date, 40, 107, 9, '#526b7c')
+    text(
+      locale() === 'en'
+        ? 'Page ' + (page + 1) + ' / ' + count
+        : '第 ' + (page + 1) + ' / ' + count + ' 页',
+      475,
+      107,
+      9,
+      '#526b7c',
+    )
     rect(39, 125, 517, 71, '#f0f6f7')
-    ;['核对分组', '变化', '新增', '移除', '待确认', '一致'].forEach((k, i) => {
+    ;[
+      tx('核对分组'),
+      tx('变化'),
+      tx('新增'),
+      tx('移除'),
+      tx('待确认'),
+      tx('一致'),
+    ].forEach((k, i) => {
       const x = 50 + i * 86
       text(k, x, 147, 9, '#526b7c')
       text(
@@ -141,33 +157,37 @@ export async function renderBrief(
       )
     })
     if (Array.isArray(input)) {
-      text('任务清单', 39, 225, 13, brand, true)
+      text(tx('任务清单'), 39, 225, 13, brand, true)
       text(
-        '已完成 ' +
+        tx('已完成 ') +
           s.completed +
-          ' 对     失败 ' +
+          tx(' 对     失败 ') +
           s.failed +
-          ' 对     待核对 ' +
+          tx(' 对     待核对 ') +
           s.waiting +
-          ' 对     未配对 ' +
+          tx(' 对     未配对 ') +
           s.unpaired +
-          ' 份',
+          tx(' 份'),
         208,
         225,
         10,
       )
       rect(39, 239, 517, 28, brand)
       const xs = [48, 93, 351, 420, 485]
-      ;['任务', '上期 / 本期', '状态', '差异组', '待确认'].forEach((label, i) =>
-        text(label, xs[i], 257, 9, 'white', true),
-      )
+      ;[
+        tx('任务'),
+        tx('上期 / 本期'),
+        tx('状态'),
+        tx('差异组'),
+        tx('待确认'),
+      ].forEach((label, i) => text(label, xs[i], 257, 9, 'white', true))
       rows.slice(page * 9, page * 9 + 9).forEach((r, i) => {
         const y = 268 + i * 46
         if (i % 2 === 0) rect(39, y, 517, 46, '#f3f7f9')
         text('#' + r.id, xs[0], y + 26, 9)
         text(
           r.unknown
-            ? '期别未定 · ' + fileLabel(r.unknown)
+            ? tx('期别未定 · ') + fileLabel(r.unknown)
             : fileLabel(r.a) || '—',
           xs[1],
           y + 17,
@@ -183,28 +203,32 @@ export async function renderBrief(
         text(a?.pending ?? '—', xs[4], y + 26)
       })
       text(
-        '仅统计已完成的文件对。差异组含变化、新增、移除。长路径缩略显示，源值请查看完整 Excel。',
+        tx(
+          '仅统计已完成的文件对。差异组含变化、新增、移除。长路径缩略显示，源值请查看完整 Excel。',
+        ),
         40,
         700,
         9,
       )
     } else {
-      text(input.kind + '核对  /  文件与范围', 39, 236, 13, brand, true)
+      text(tx(input.kind) + tx('核对  /  文件与范围'), 39, 236, 13, brand, true)
       input.sources.forEach((v, i) => {
-        text(i ? '本期' : '上期', 40, 277 + 90 * i, 11, brand, true)
+        text(i ? tx('本期') : tx('上期'), 40, 277 + 90 * i, 11, brand, true)
         wrap(v, 40, 301 + 90 * i, 504, 4)
       })
-      text('分组分布', 39, 500, 13, brand, true)
-      ;['变化', '新增', '移除', '待确认', '一致'].forEach((label, i) => {
-        rect(
-          40 + i * 100,
-          557,
-          9,
-          9,
-          [brand, '#5fb6a0', '#c86e4c', '#deab43', '#cddce5'][i],
-        )
-        text(label, 55 + i * 100, 566, 10)
-      })
+      text(tx('分组分布'), 39, 500, 13, brand, true)
+      ;[tx('变化'), tx('新增'), tx('移除'), tx('待确认'), tx('一致')].forEach(
+        (label, i) => {
+          rect(
+            40 + i * 100,
+            557,
+            9,
+            9,
+            [brand, '#5fb6a0', '#c86e4c', '#deab43', '#cddce5'][i],
+          )
+          text(label, 55 + i * 100, 566, 10)
+        },
+      )
       let left = 39
       ;[
         counts.changed,
@@ -224,7 +248,9 @@ export async function renderBrief(
         left += w
       })
       text(
-        '待确认项请回到核对结果中复核。完整原值、源行和详细设置请查看 Excel 报告。',
+        tx(
+          '待确认项请回到核对结果中复核。完整原值、源行和详细设置请查看 Excel 报告。',
+        ),
         40,
         605,
       )
@@ -232,7 +258,7 @@ export async function renderBrief(
     if (l.note) wrap(l.note, 40, 726, 505, 3)
     rect(39, 771, 517, 1, '#cedce1')
     text(
-      '制表人　' + (l.author || '________________'),
+      tx('制表人　') + (l.author || '________________'),
       40,
       798,
       10,
@@ -241,7 +267,7 @@ export async function renderBrief(
       245,
     )
     text(
-      '复核人　' + (l.reviewer || '________________'),
+      tx('复核人　') + (l.reviewer || '________________'),
       310,
       798,
       10,

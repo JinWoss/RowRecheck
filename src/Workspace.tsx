@@ -1,3 +1,5 @@
+import { msg as tx, locale } from './i18n'
+import { LanguageSelect } from './LanguageSelect'
 import { useLayoutEffect, useState } from 'react'
 import {
   LayoutDashboard,
@@ -43,11 +45,11 @@ type Props = {
 }
 function downloadTemplate(general: boolean) {
   const columns = general
-    ? '订单号,行号,商品,单价,数量,交付状态'
-    : '物料号,门店,仓位,数量,单位'
+    ? tx('订单号,行号,商品,单价,数量,交付状态')
+    : tx('物料号,门店,仓位,数量,单位')
   saveBlob(
     new Blob(['\ufeff' + columns + '\r\n'], { type: 'text/csv;charset=utf-8' }),
-    '核表记_' + (general ? '通用' : '库存') + '字段模板.csv',
+    tx('核表记_') + (general ? tx('通用') : tx('库存')) + tx('字段模板.csv'),
   )
 }
 function RuleIndex({ close }: { close: () => void }) {
@@ -59,22 +61,23 @@ function RuleIndex({ close }: { close: () => void }) {
     }
   })
   return (
-    <Dialog title="通用规则库" close={close}>
+    <Dialog title={tx('通用规则库')} close={close}>
       <p>
         {items
-          ? '在确认字段时可以套用、保存、导入和删除规则。'
-          : '无法读取本地规则，请检查存储权限。'}
+          ? tx('在确认字段时可以套用、保存、导入和删除规则。')
+          : tx('无法读取本地规则，请检查存储权限。')}
       </p>
       {items?.length ? (
         <>
           {items.map((x) => (
             <details key={x.name} className="indexEntry">
               <summary>
-                {x.name} · {x.fields.length} 列
+                {x.name} · {x.fields.length} {tx('列')}
               </summary>
               {x.fields.map((f) => (
                 <div key={f.left}>
-                  {f.role === 'key' ? '匹配' : '对比'}　{f.left} → {f.right}
+                  {f.role === 'key' ? tx('匹配') : tx('对比')}　{f.left} →{' '}
+                  {f.right}
                 </div>
               ))}
             </details>
@@ -83,16 +86,16 @@ function RuleIndex({ close }: { close: () => void }) {
             onClick={() =>
               saveBlob(
                 new Blob([JSON.stringify(items)], { type: 'application/json' }),
-                '核表记_通用规则.json',
+                tx('核表记_通用规则.json'),
               )
             }
           >
-            下载全部通用规则
+            {tx('下载全部通用规则')}
           </button>
         </>
       ) : items ? (
         <p className="indexEntry">
-          还没有通用规则。先选择两份文件，在字段页保存第一次设置。
+          {tx('还没有通用规则。先选择两份文件，在字段页保存第一次设置。')}
         </p>
       ) : null}
     </Dialog>
@@ -111,56 +114,75 @@ function Guide({
   resume?: () => void
 }) {
   return (
-    <Dialog title={general ? '通用核对指南' : '库存核对指南'} close={close}>
+    <Dialog
+      title={general ? tx('通用核对指南') : tx('库存核对指南')}
+      close={close}
+    >
       <div className="guide17">
-        <button onClick={manual}>打开帮助中心</button>
+        <button onClick={manual}>{tx('打开帮助中心')}</button>
         <h3>
           <FileSpreadsheet />
-          选择文件
+          {tx('选择文件')}
         </h3>
         <p>
-          将较早的表放在左边，新表放在右边。数据在同一个工作簿时，导入一次即可从另一侧选择不同的工作表。请在预览中核实表头行。
+          {tx(
+            '将较早的表放在左边，新表放在右边。数据在同一个工作簿时，导入一次即可从另一侧选择不同的工作表。请在预览中核实表头行。',
+          )}
         </p>
         <h3>
           <SlidersHorizontal />
-          确认字段
+          {tx('确认字段')}
         </h3>
         <p>
           {general
-            ? '匹配字段用来定位同一条记录，例如订单号和行号。点击列规则可设置金额精度、容差或日期。缺少匹配字段时，请先调整映射。'
-            : '物料号和门店共同定位一组库存。编号建议存为文本以保留前导零。箱规与分仓依据需要人工核实。'}
+            ? tx(
+                '匹配字段用来定位同一条记录，例如订单号和行号。点击列规则可设置金额精度、容差或日期。缺少匹配字段时，请先调整映射。',
+              )
+            : tx(
+                '物料号和门店共同定位一组库存。编号建议存为文本以保留前导零。箱规与分仓依据需要人工核实。',
+              )}
         </p>
         <h3>
           <SearchCheck />
-          复核与导出
+          {tx('复核与导出')}
         </h3>
         <p>
-          开启“只看差异”可以排除一致记录。待确认项需要人工核实。导出报告包含所有分组，筛选不会影响导出。退出前请保存报告。
+          {tx(
+            '开启“只看差异”可以排除一致记录。待确认项需要人工核实。导出报告包含所有分组，筛选不会影响导出。退出前请保存报告。',
+          )}
         </p>
         <details className="indexEntry">
-          <summary>如何恢复批量任务？</summary>
+          <summary>{tx('如何恢复批量任务？')}</summary>
           <p>
-            批量核对中先点“保存批次”。每完成一对会自动保存，重新打开后在“历史与报告”中恢复。中断的一对从头核对。已保存的源文件是独立副本，原表更新后请手动替换。批次和生成的报告分别保留，清理应用数据可能丢失。
+            {tx(
+              '批量核对中先点“保存批次”。每完成一对会自动保存，重新打开后在“历史与报告”中恢复。中断的一对从头核对。已保存的源文件是独立副本，原表更新后请手动替换。批次和生成的报告分别保留，清理应用数据可能丢失。',
+            )}
           </p>
         </details>
         <details className="indexEntry">
-          <summary>如何选择核对方式？</summary>
+          <summary>{tx('如何选择核对方式？')}</summary>
           <p>
-            库存核对适合比较物料在各门店的件数，支持仓位和箱规复核。订单、报价、名单可用通用核对，自选匹配字段和对比列。
+            {tx(
+              '库存核对适合比较物料在各门店的件数，支持仓位和箱规复核。订单、报价、名单可用通用核对，自选匹配字段和对比列。',
+            )}
           </p>
           <p>
-            首次使用，在选表页载入示例可跟随提示练习。导入自己的文件后，引导自动结束。
+            {tx(
+              '首次使用，在选表页载入示例可跟随提示练习。导入自己的文件后，引导自动结束。',
+            )}
           </p>
         </details>
         <details className="indexEntry">
-          <summary>表头、合计或文件读取有问题？</summary>
+          <summary>{tx('表头、合计或文件读取有问题？')}</summary>
           <p>
-            在预览中检查表头位置和行数。遇到表尾合计，核实后点“排除表尾”，也可手动填写最后一条明细的行号。中间小计需要自行处理。
+            {tx(
+              '在预览中检查表头位置和行数。遇到表尾合计，核实后点“排除表尾”，也可手动填写最后一条明细的行号。中间小计需要自行处理。',
+            )}
           </p>
           <p>
-            不要选以 ~$
-            开头的临时文件。遇到旧格式、加密文件或网页，请在源系统重新导出普通
-            XLSX 或 CSV UTF-8。
+            {tx(
+              '不要选以 ~$ 开头的临时文件。遇到旧格式、加密文件或网页，请在源系统重新导出普通 XLSX 或 CSV UTF-8。',
+            )}
           </p>
         </details>
         {resume && (
@@ -171,12 +193,14 @@ function Guide({
               resume()
             }}
           >
-            继续示例引导
+            {tx('继续示例引导')}
           </button>
         )}
         <div className="shortcuts">
-          <kbd>F1</kbd>指南　<kbd>Ctrl</kbd> + <kbd>F</kbd>查找结果　
-          <kbd>Esc</kbd>关闭弹窗
+          <kbd>F1</kbd>
+          {tx('指南')}　<kbd>Ctrl</kbd> + <kbd>F</kbd>
+          {tx('查找结果')}　<kbd>Esc</kbd>
+          {tx('关闭弹窗')}
         </div>
       </div>
     </Dialog>
@@ -231,12 +255,12 @@ export function Workspace({
     return () => document.removeEventListener('keydown', handle)
   }, [busy, step])
   const ruleLabel = general
-    ? '通用规则库'
-    : '我的规则' + (count ? ' · ' + count : '')
-  const collapse = mini ? '展开侧栏' : '收起侧栏'
+    ? tx('通用规则库')
+    : tx('我的规则') + (count ? ' · ' + count : '')
+  const collapse = mini ? tx('展开侧栏') : tx('收起侧栏')
   return (
     <>
-      <nav aria-label="工作区" className={'rail' + (mini ? ' mini' : '')}>
+      <nav aria-label={tx('工作区')} className={'rail' + (mini ? ' mini' : '')}>
         <div className="identity">
           <svg
             aria-hidden
@@ -272,22 +296,23 @@ export function Workspace({
             />
           </svg>
           <span>
-            核表记<small>RowRecheck</small>
+            {tx('核表记')}
+            {locale() === 'zh' && <small>RowRecheck</small>}
           </span>
         </div>
         <div className="railGroup">
-          <h2>工作区</h2>
+          <h2>{tx('工作区')}</h2>
           <button
-            aria-label="工作台"
-            title="工作台"
+            aria-label={tx('工作台')}
+            title={tx('工作台')}
             disabled={busy}
             aria-pressed={home}
             onClick={dashboard}
           >
             <LayoutDashboard />
-            <span>工作台</span>
+            <span>{tx('工作台')}</span>
           </button>
-          {['库存核对', '通用核对'].map((s, i) => (
+          {[tx('库存核对'), tx('通用核对')].map((s, i) => (
             <button
               aria-label={s}
               title={s}
@@ -301,26 +326,26 @@ export function Workspace({
             </button>
           ))}
           <button
-            aria-label="批量核对"
-            title="批量核对"
+            aria-label={tx('批量核对')}
+            title={tx('批量核对')}
             disabled={busy}
             aria-pressed={batch}
             onClick={openBatch}
           >
             <Layers3 />
-            <span>批量核对</span>
+            <span>{tx('批量核对')}</span>
           </button>
         </div>
         <div className="railGroup tools17">
-          <h2>工具</h2>
+          <h2>{tx('工具')}</h2>
           <button
-            title="核对历史"
-            aria-label="核对历史"
+            title={tx('核对历史')}
+            aria-label={tx('核对历史')}
             disabled={busy}
             onClick={history}
           >
             <History />
-            <span>核对历史</span>
+            <span>{tx('核对历史')}</span>
           </button>
           <button
             title={ruleLabel}
@@ -331,30 +356,31 @@ export function Workspace({
             <span>{ruleLabel}</span>
           </button>
           <button
-            title="下载字段模板"
-            aria-label="下载字段模板"
+            title={tx('下载字段模板')}
+            aria-label={tx('下载字段模板')}
             onClick={() => downloadTemplate(general)}
           >
             <FileDown />
-            <span>下载字段模板</span>
+            <span>{tx('下载字段模板')}</span>
           </button>
           <button
-            title="规则迁移"
-            aria-label="规则迁移"
+            title={tx('规则迁移')}
+            aria-label={tx('规则迁移')}
             onClick={() => show('transfer')}
           >
             <FolderSync />
-            <span>规则迁移</span>
+            <span>{tx('规则迁移')}</span>
           </button>
         </div>
         <div className="railBottom">
+          {!home && <LanguageSelect disabled={busy} />}
           <button
-            title="使用指南 · F1"
-            aria-label="使用指南"
+            title={tx('使用指南 · F1')}
+            aria-label={tx('使用指南')}
             onClick={() => show('help')}
           >
             <CircleHelp />
-            <span>使用指南</span>
+            <span>{tx('使用指南')}</span>
             <kbd>F1</kbd>
           </button>
           <button
@@ -373,9 +399,9 @@ export function Workspace({
             {mini ? <PanelLeftOpen /> : <PanelLeftClose />}
             <span>{collapse}</span>
           </button>
-          <div className="railInfo" title="文件仅在本机处理">
+          <div className="railInfo" title={tx('文件仅在本机处理')}>
             <ShieldCheck />
-            <span>文件仅在本机处理</span>
+            <span>{tx('文件仅在本机处理')}</span>
           </div>
         </div>
       </nav>
@@ -385,20 +411,26 @@ export function Workspace({
       {panel === 'library' && <RuleIndex close={() => show('')} />}
       {panel === 'manual' && <Help close={() => show('')} />}
       {panel === 'help' && batch && (
-        <Dialog title="批量核对指南" close={() => show('')}>
+        <Dialog title={tx('批量核对指南')} close={() => show('')}>
           <div className="guide17">
-            <button onClick={() => show('manual')}>打开帮助中心</button>
-            <h3>先检查文件配对</h3>
+            <button onClick={() => show('manual')}>{tx('打开帮助中心')}</button>
+            <h3>{tx('先检查文件配对')}</h3>
             <p>
-              批量添加带上期、本期或年月的文件，如“上海_上期.xlsx”和“上海_本期.xlsx”。同名文件可分两次从上期、本期入口添加。选择文件夹可同时导入子目录，保留门店层级。配对使用目录和文件名，不会读取文件中的日期。请核实两侧，必要时在设置里互换期别。
+              {tx(
+                '批量添加带上期、本期或年月的文件，如“上海_上期.xlsx”和“上海_本期.xlsx”。同名文件可分两次从上期、本期入口添加。选择文件夹可同时导入子目录，保留门店层级。配对使用目录和文件名，不会读取文件中的日期。请核实两侧，必要时在设置里互换期别。',
+              )}
             </p>
-            <h3>选择规则并运行</h3>
+            <h3>{tx('选择规则并运行')}</h3>
             <p>
-              统一规则可选已保存的通用或库存规则。点“载入规则”可临时使用单类备份，只有一条规则时会直接选中。通用推荐仅识别常见编号，按同名列对比。多工作表需在任务设置指定表名。可逐对修改规则及范围。
+              {tx(
+                '统一规则可选已保存的通用或库存规则。点“载入规则”可临时使用单类备份，只有一条规则时会直接选中。通用推荐仅识别常见编号，按同名列对比。多工作表需在任务设置指定表名。可逐对修改规则及范围。',
+              )}
             </p>
-            <h3>处理失败并导出</h3>
+            <h3>{tx('处理失败并导出')}</h3>
             <p>
-              在失败任务中修改设置或替换单个文件后，点“重试失败项”。成功结果保留。待确认属于业务问题，请按报告中的源行回查。汇总含未完成任务，切换工作区保留本批次，临时批次关闭窗口后清除。需要跨次恢复时，先点“保存批次”。
+              {tx(
+                '在失败任务中修改设置或替换单个文件后，点“重试失败项”。成功结果保留。待确认属于业务问题，请按报告中的源行回查。汇总含未完成任务，切换工作区保留本批次，临时批次关闭窗口后清除。需要跨次恢复时，先点“保存批次”。',
+              )}
             </p>
           </div>
         </Dialog>
@@ -441,7 +473,7 @@ export function Jump({
       }}
     >
       <input
-        aria-label="跳转页码"
+        aria-label={tx('跳转页码')}
         type="number"
         name="page"
         defaultValue={page + 1}
@@ -449,7 +481,8 @@ export function Jump({
         max={total}
         required
       />{' '}
-      / {total} 页<button className="bare">跳转</button>
+      / {total} {tx('页')}
+      <button className="bare">{tx('跳转')}</button>
     </form>
   )
 }
@@ -466,7 +499,7 @@ export function ReviewControls({
     <div className="traverse">
       <button disabled={index <= 0} onClick={() => go(index - 1)}>
         <ChevronLeft />
-        上一组
+        {tx('上一组')}
       </button>
       <span>
         {index + 1} / {total}
@@ -475,7 +508,7 @@ export function ReviewControls({
         disabled={index < 0 || index + 1 >= total}
         onClick={() => go(index + 1)}
       >
-        下一组
+        {tx('下一组')}
         <ChevronRight />
       </button>
     </div>
@@ -491,12 +524,12 @@ export function FocusChanges({
   return (
     <button
       className="focusChanges"
-      aria-label="只看差异"
+      aria-label={tx('只看差异')}
       aria-pressed={active}
       onClick={change}
     >
-      {active ? <Check /> : <ArrowRight />}只看差异
+      {active ? <Check /> : <ArrowRight />}
+      {tx('只看差异')}
     </button>
   )
 }
-

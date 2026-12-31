@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import { fields, roles, type Role, type Mapping } from './engine'
 
 export type Columns = Record<Role, string>
@@ -32,7 +33,7 @@ function open() {
       request.result.createObjectStore('rules', { keyPath: 'name' })
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)
-    request.onblocked = () => reject(Error('存储被占用'))
+    request.onblocked = () => reject(Error(tx('存储被占用')))
   })
 }
 export async function templates(change?: {
@@ -72,7 +73,9 @@ export function encodeRules(rules: Template[]) {
 }
 function invalid(): never {
   throw Error(
-    '备份内容无效。请选择核表记导出的规则 JSON，不能含数据行、空字段或重复列。',
+    tx(
+      '备份内容无效。请选择核表记导出的规则 JSON，不能含数据行、空字段或重复列。',
+    ),
   )
 }
 function shape(value: unknown, keys: string[]) {
@@ -98,7 +101,7 @@ function clean(value: unknown, limit: number, optional = false) {
 }
 export function decodeRules(raw: string, current: Template[]): Template[] {
   if (new TextEncoder().encode(raw).length > 512000)
-    throw Error('规则文件超过 500 KiB，请分批导入。')
+    throw Error(tx('规则文件超过 500 KiB，请分批导入。'))
   let json
   try {
     json = JSON.parse(raw)
@@ -120,7 +123,7 @@ export function decodeRules(raw: string, current: Template[]): Template[] {
     let name = base,
       num = 1
     while (names.has(name)) {
-      name = base.slice(0, 37) + ' (导入 ' + num++ + ')'
+      name = base.slice(0, 37) + tx(' (导入 ') + num++ + ')'
     }
     names.add(name)
     if (!Array.isArray(t.columns) || t.columns.length !== 2) invalid()

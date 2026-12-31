@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Dialog } from './Results'
@@ -28,7 +29,7 @@ export function PrintPreview({
       .then((d) => {
         if (mounted) set(d)
       })
-      .catch(() => error('预览失败，请检查标识和可用内存。'))
+      .catch(() => error(tx('预览失败，请检查标识和可用内存。')))
     return () => {
       mounted = false
     }
@@ -39,13 +40,13 @@ export function PrintPreview({
     try {
       save(await doc.pdf())
     } catch {
-      error('生成失败，请重试。')
+      error(tx('生成失败，请重试。'))
       mark(false)
     }
   }
   return (
     <Dialog
-      title="打印预览"
+      title={tx('打印预览')}
       close={() => {
         if (!busy) close()
       }}
@@ -54,9 +55,9 @@ export function PrintPreview({
       {doc ? (
         <div className="proof24">
           <div>
-            <strong>A4 · 纵向</strong>
+            <strong>{tx('A4 · 纵向')}</strong>
             <button disabled={!page} onClick={() => turn(page - 1)}>
-              上一页
+              {tx('上一页')}
             </button>
             <span>
               {page + 1} / {doc.images.length}
@@ -65,22 +66,22 @@ export function PrintPreview({
               disabled={page === doc.images.length - 1}
               onClick={() => turn(page + 1)}
             >
-              下一页
+              {tx('下一页')}
             </button>
             <button onClick={() => scale(!zoom)}>
-              {zoom ? '整页' : '放大'}
+              {zoom ? tx('整页') : tx('放大')}
             </button>
           </div>
           <section>
             <img
               className={zoom ? 'zoom' : ''}
               src={doc.images[page]}
-              alt={'简报第 ' + (page + 1) + ' 页'}
+              alt={tx('简报第 ') + (page + 1) + tx(' 页')}
             />
           </section>
           <div>
             <button onClick={close} disabled={busy}>
-              返回
+              {tx('返回')}
             </button>
             <button
               onClick={async () => {
@@ -94,14 +95,14 @@ export function PrintPreview({
                   )
                   window.print()
                 } catch {
-                  error('无法打开打印，请保存 PDF 后用阅读器打印。')
+                  error(tx('无法打开打印，请保存 PDF 后用阅读器打印。'))
                 }
               }}
             >
-              打印全部
+              {tx('打印全部')}
             </button>
             <button className="primary" disabled={busy} onClick={download}>
-              {busy ? '正在生成…' : '保存可搜索 PDF'}
+              {busy ? tx('正在生成…') : tx('保存可搜索 PDF')}
             </button>
           </div>
           {createPortal(
@@ -114,7 +115,7 @@ export function PrintPreview({
           )}
         </div>
       ) : (
-        !err && <p>正在排版…</p>
+        !err && <p>{tx('正在排版…')}</p>
       )}
     </Dialog>
   )

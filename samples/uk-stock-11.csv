@@ -1,0 +1,7 @@
+Item ID,Store,Bin,Quantity,Unit
+M1,Bristol,A,20,pcs
+M1,London,A,6,pcs
+M1,London,B,5,pcs
+001,London,A,1,case
+1,London,A,8,pcs
+M4,Leeds,A,8,pcs

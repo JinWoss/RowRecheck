@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import { useState } from 'react'
 import { Dialog } from './Results'
 import { archiveReport, reportFile, type Report } from './archive'
@@ -177,7 +178,7 @@ export function Editable({
   stored: () => void
 }) {
   const [title, name] = useState(
-      '核对任务 ' + new Date().toLocaleDateString('sv-SE'),
+      tx('核对任务 ') + new Date().toLocaleDateString('sv-SE'),
     ),
     [pass, enter] = useState(''),
     [again, repeat] = useState(''),
@@ -185,7 +186,7 @@ export function Editable({
     [busy, mark] = useState(false),
     [error, say] = useState('')
   async function submit() {
-    if (!item && pass !== again) return say('两次口令不一致，请重新输入。')
+    if (!item && pass !== again) return say(tx('两次口令不一致，请重新输入。'))
     mark(true)
     try {
       if (item) {
@@ -196,7 +197,7 @@ export function Editable({
       const blob = await protect(s, pass)
       const kind = s.general ? '通用' : '库存'
       await archiveReport(
-        kind + ' · 可编辑',
+        tx(kind) + tx(' · 可编辑'),
         '加密任务.rrtask',
         title.trim(),
         blob,
@@ -207,17 +208,17 @@ export function Editable({
     } catch (e) {
       say(
         item
-          ? '任务口令错误、内容损坏或版本不兼容。当前工作未更改。'
+          ? tx('任务口令错误、内容损坏或版本不兼容。当前工作未更改。')
           : String(e).includes('32 MiB')
-            ? '任务索引超过 32 MiB，请缩小原文件后重试。'
-            : '保存失败，请检查本地空间和存储权限。',
+            ? tx('任务索引超过 32 MiB，请缩小原文件后重试。')
+            : tx('保存失败，请检查本地空间和存储权限。'),
       )
       mark(false)
     }
   }
   return (
     <Dialog
-      title={item ? '解锁可编辑任务' : '保存可编辑任务'}
+      title={item ? tx('解锁可编辑任务') : tx('保存可编辑任务')}
       close={() => {
         if (!busy) close()
       }}
@@ -228,11 +229,12 @@ export function Editable({
         ) : (
           <>
             <p>
-              加密保存表格数据、原
-              XLSX、字段设置与已提交的复核记录。每次保存都会新增副本。历史中可见任务名称、类型、时间和大小，名称请避开敏感信息。
+              {tx(
+                '加密保存表格数据、原 XLSX、字段设置与已提交的复核记录。每次保存都会新增副本。历史中可见任务名称、类型、时间和大小，名称请避开敏感信息。',
+              )}
             </p>
             <label>
-              任务名称
+              {tx('任务名称')}
               <input
                 value={title}
                 maxLength={52}
@@ -242,18 +244,18 @@ export function Editable({
           </>
         )}
         <label>
-          任务口令
+          {tx('任务口令')}
           <input
             type="password"
             autoComplete="new-password"
-            placeholder="至少 10 个字符"
+            placeholder={tx('至少 10 个字符')}
             value={pass}
             onChange={(e) => enter(e.target.value)}
           />
         </label>
         {!item && (
           <label>
-            再输一次
+            {tx('再输一次')}
             <input
               type="password"
               autoComplete="new-password"
@@ -264,8 +266,8 @@ export function Editable({
         )}
         <p>
           {item
-            ? '解锁后可继续设置字段。已完成的任务会重新计算。'
-            : '请单独保管口令，忘记后无法找回。恢复备份后仍需此口令。'}
+            ? tx('解锁后可继续设置字段。已完成的任务会重新计算。')
+            : tx('请单独保管口令，忘记后无法找回。恢复备份后仍需此口令。')}
         </p>
         {item && replace && (
           <label>
@@ -274,13 +276,13 @@ export function Editable({
               checked={ok}
               onChange={(e) => allow(e.target.checked)}
             />
-            替换当前单次核对，放弃未保存的改动
+            {tx('替换当前单次核对，放弃未保存的改动')}
           </label>
         )}
         {error && <p role="alert">{error}</p>}
         <div className="buttons">
           <button disabled={busy} onClick={close}>
-            取消
+            {tx('取消')}
           </button>
           <button
             className="primary"
@@ -291,7 +293,7 @@ export function Editable({
             }
             onClick={submit}
           >
-            {busy ? '正在处理…' : item ? '解锁并继续' : '加密保存'}
+            {busy ? tx('正在处理…') : item ? tx('解锁并继续') : tx('加密保存')}
           </button>
         </div>
       </div>

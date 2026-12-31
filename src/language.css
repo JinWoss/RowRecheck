@@ -1,0 +1,93 @@
+.language34 {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  color: #186a5f;
+  background: #fff;
+  border: 1px solid #ccdedc;
+  border-radius: 8px;
+  padding: 0 9px;
+  min-height: 36px;
+}
+.language34 select {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  min-width: 0;
+  padding: 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.rail .language34 {
+  margin: 5px auto;
+  max-width: 100%;
+}
+.rail.mini .language34 {
+  position: relative;
+}
+.rail.mini .language34 select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+:lang(en) body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+html:lang(en) button {
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+html:lang(en) .identity span {
+  font-size: 17px;
+}
+html:lang(en) .rail button {
+  font-size: 13px;
+}
+html:lang(en) .desk23 h1 {
+  letter-spacing: 0;
+}
+html:lang(en) .deskHead23 {
+  flex-wrap: wrap;
+}
+html:lang(en) .deskTools25 {
+  flex-wrap: wrap;
+}
+html:lang(en) .railGroup button span {
+  white-space: normal;
+}
+html:lang(en) :is(.desk23 p, .shell p, .shell button) {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .deskHead23,
+  .deskTools25 {
+    flex-wrap: wrap;
+  }
+  .language34 {
+    min-height: 34px;
+  }
+}
+
+@media (max-width: 760px) {
+  html:lang(en) .diff-list td:nth-child(4):before {
+    content: 'Rows · Previous / Current ';
+  }
+  html:lang(en) .results td:nth-child(3):before {
+    content: 'Previous';
+  }
+  html:lang(en) .results td:nth-child(4):before {
+    content: 'Current';
+  }
+  html:lang(en) .results td:nth-child(5):before {
+    content: 'Difference (pcs)';
+  }
+}
+.rail .language34:focus-within {
+  outline: 2px solid #59cabb;
+  outline-offset: 2px;
+}
+html:lang(en) .rail .identity span {
+  font-size: 16px;
+}

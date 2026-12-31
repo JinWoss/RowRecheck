@@ -1,3 +1,4 @@
+import { msg as tx, locale } from './i18n'
 import type { Book } from './engine'
 import { guess, checkPlan, type Plan, type Pair } from './general'
 import { concept } from './recognition'
@@ -92,12 +93,16 @@ export const specs: Record<Industry, Spec> = {
 }
 export function sampleIndustry(name: Industry): Book[] {
   const s = specs[name]
+  const en = locale() === 'en'
   return s.examples.map((rows, i) => ({
-    file: '示例_' + name + (i ? '_本期' : '_上期') + '.csv',
+    file: tx('示例_') + tx(name) + (i ? tx('_本期') : tx('_上期')) + '.csv',
     sheets: [
       {
-        name: '明细',
-        rows: [s.columns, ...rows].map((values, j) => ({
+        name: tx('明细'),
+        rows: [
+          s.columns.map(tx),
+          ...rows.map((r) => r.map((v) => (en && v === 'CNY' ? 'EUR' : v))),
+        ].map((values, j) => ({
           line: j + 1,
           values: [...values],
         })),
@@ -106,7 +111,7 @@ export function sampleIndustry(name: Industry): Book[] {
   }))
 }
 export function industryPlan(grids: Pair, name: Industry): Plan {
-  if (!industries.includes(name)) throw Error('行业模板无效。')
+  if (!industries.includes(name)) throw Error(tx('行业模板无效。'))
   const spec = specs[name],
     plan = guess(grids),
     kinds = grids.map((g) => g.headers.map(concept))
@@ -116,10 +121,10 @@ export function industryPlan(grids: Pair, name: Industry): Plan {
     )
     if (hits.some((a) => a.length !== 1) || plan[hits[0][0]].to !== hits[1][0])
       throw Error(
-        name +
-          '需要两表各有一列可对应的「' +
-          label +
-          '」。请核对表头或改用自定义规则。',
+        tx(name) +
+          tx('需要两表各有一列可对应的「') +
+          tx(label) +
+          tx('」。请核对表头或改用自定义规则。'),
       )
     return hits[0][0]
   })
@@ -129,9 +134,9 @@ export function industryPlan(grids: Pair, name: Industry): Plan {
     if (to < 0) {
       if ([...spec.values, 'currency'].includes(kind))
         throw Error(
-          '无法对应关键列「' +
+          tx('无法对应关键列「') +
             grids[0].headers[i] +
-            '」，请核实列名、税别和币种。',
+            tx('」，请核实列名、税别和币种。'),
         )
       return { to, role: 'skip' }
     }
@@ -160,14 +165,16 @@ export function industryPlan(grids: Pair, name: Industry): Plan {
       !result.some((x) => x.to === i)
     )
       throw Error(
-        '本期关键列「' + grids[1].headers[i] + '」无法对应。请核对表头。',
+        tx('本期关键列「') +
+          grids[1].headers[i] +
+          tx('」无法对应。请核对表头。'),
       )
   })
   if (!compared)
     throw Error(
-      '缺少可对应的业务对比列。请检查' +
-        spec.columns.slice(2, -1).join('、') +
-        '等字段。',
+      tx('缺少可对应的业务对比列。请检查') +
+        spec.columns.slice(2, -1).map(tx).join(tx('、')) +
+        tx('等字段。'),
     )
   const error = checkPlan(grids, result)
   if (error) throw Error(error)

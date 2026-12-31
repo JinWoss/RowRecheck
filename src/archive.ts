@@ -1,3 +1,4 @@
+import { msg as tx } from './i18n'
 import { rollup, type Mode, type TaskRow } from './batch'
 import type { Layout } from './layout'
 export type Project = {
@@ -83,8 +84,15 @@ export async function transaction<T>(
   }
 }
 export function storageMessage(e: unknown) {
-  if (e instanceof Error && e.message.startsWith('批次')) return e.message
-  return '本机存储不可用、文件已变化或空间不足。请检查权限和磁盘空间。'
+  if (
+    e instanceof Error &&
+    (e.message.startsWith('批次') ||
+      e.message === tx(changed) ||
+      e.message === tx('批次加密状态已变化，请重新解锁。') ||
+      e.message === tx('批次含超过 5 MiB 的文件，请移除或替换后保存。'))
+  )
+    return e.message
+  return tx('本机存储不可用、文件已变化或空间不足。请检查权限和磁盘空间。')
 }
 const owned = new WeakSet<File>()
 function remember(rows: TaskRow[]) {
@@ -100,7 +108,7 @@ async function copySources(rows: TaskRow[]) {
       if (!ref || owned.has(ref.file)) continue
       const f = ref.file
       if (f.size > 5 * 1024 * 1024)
-        throw Error('批次含超过 5 MiB 的文件，请移除或替换后保存。')
+        throw Error(tx('批次含超过 5 MiB 的文件，请移除或替换后保存。'))
       const file = new File([await f.arrayBuffer()], f.name, {
         type: f.type,
         lastModified: f.lastModified,
@@ -126,7 +134,7 @@ export async function checkpoint(
   const { rows: input, ...config } = project
   const rows = await copySources(input)
   if (previous && Boolean(previous.encrypted) !== Boolean(secret))
-    throw Error('批次加密状态已变化，请重新解锁。')
+    throw Error(tx('批次加密状态已变化，请重新解锁。'))
   const vault = secret
     ? await lockBatch({ ...config, rows }, secret)
     : undefined
@@ -145,7 +153,7 @@ export async function checkpoint(
     (get, done, fail) => {
       const check = get('catalog').get(id)
       check.onsuccess = () => {
-        if (check.result?.rev !== previous?.rev) return fail(changed)
+        if (check.result?.rev !== previous?.rev) return fail(tx(changed))
         if (vault) {
           get('projects').put(vault, id)
           get('catalog').put(entry, id)
@@ -167,13 +175,13 @@ export async function checkpoint(
 }
 export async function restore(entry: Entry, secret?: BatchSession) {
   if (entry.encrypted) {
-    if (!secret) throw Error('批次需要口令。')
+    if (!secret) throw Error(tx('批次需要口令。'))
     const vault = await transaction<Vault>(tables, false, (get, done, fail) => {
       const check = get('catalog').get(entry.id),
         file = get('projects').get(entry.id)
       file.onsuccess = () => {
         if (!check.result?.encrypted || check.result.rev !== entry.rev)
-          return fail(changed)
+          return fail(tx(changed))
         done(file.result)
       }
     })
@@ -186,7 +194,7 @@ export async function restore(entry: Entry, secret?: BatchSession) {
       header = get('projects').get(entry.id),
       parts = get('parts').getAll(range(entry.id))
     parts.onsuccess = () => {
-      if (check.result?.rev !== entry.rev) return fail(changed)
+      if (check.result?.rev !== entry.rev) return fail(tx(changed))
       const h: Header = header.result
       const map = new Map<number, TaskRow>(parts.result.map((r) => [r.id, r]))
       const rows = h?.ids?.map((id) => map.get(id)!)
@@ -200,7 +208,7 @@ export async function restore(entry: Entry, secret?: BatchSession) {
             (r.out && !(r.out.detail instanceof Blob)),
         )
       )
-        return fail('批次数据不完整，无法恢复。')
+        return fail(tx('批次数据不完整，无法恢复。'))
       remember(rows)
       done({ rows, mode: h.mode, temporary: h.temporary, layout: h.layout })
     }
@@ -210,7 +218,7 @@ export function eraseBatch(entry: Entry) {
   return transaction<void>(tables, true, (get, done, fail) => {
     const check = get('catalog').get(entry.id)
     check.onsuccess = () => {
-      if (check.result?.rev !== entry.rev) return fail(changed)
+      if (check.result?.rev !== entry.rev) return fail(tx(changed))
       get('catalog').delete(entry.id)
       get('projects').delete(entry.id)
       get('parts').delete(range(entry.id))
@@ -253,7 +261,7 @@ export function reportFile(id: string) {
   return transaction<Blob>(['files'], false, (get, done, fail) => {
     const q = get('files').get(id)
     q.onsuccess = () =>
-      q.result instanceof Blob ? done(q.result) : fail('批次报告已不存在。')
+      q.result instanceof Blob ? done(q.result) : fail(tx('批次报告已不存在。'))
   })
 }
 export function catalog<K extends 'catalog' | 'reports' | 'templates'>(
