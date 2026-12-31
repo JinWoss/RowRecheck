@@ -1,59 +1,79 @@
 name: RC7 试用反馈 / Trial feedback
-description: 找到差异了吗？未能打开也欢迎反馈。 / Tell us how far you got.
+description: 选一个模拟任务，说说结果或障碍。 / Pick one sample and tell us what happened.
 title: "[RC7] "
 body:
   - type: markdown
     attributes:
       value: |
-        此处公开可见。只需描述操作，请勿上传表格、截图、日志、备份或账号信息。
-        This is public. Use synthetic data only. Do not attach files, screenshots, logs or credentials.
-        [只想说一句？在招募帖回复 / Leave a short comment](https://github.com/JinWoss/RowRecheck/issues/1)
-  - type: dropdown
-    id: progress
-    attributes:
-      label: 你完成到哪一步？ / How far did you get?
-      options:
-        - 没能下载或打开 / Could not download or open
-        - 打开了，没完成核对 / Opened but could not finish
-        - 看到了结果，没找到变化 / Got results but could not find the change
-        - 找到了变化 / Found the change
-        - 导出了报告 / Exported a report
-        - 暂未试用 / Have not tried it yet
-    validations:
-      required: true
+        [四个模拟任务 / Four sample tasks](https://github.com/JinWoss/RowRecheck/blob/main/docs/trial.md) · [只留一句话 / Short reply](https://github.com/JinWoss/RowRecheck/issues/1)
+        这里公开可见。只用模拟数据，不要提供文件、截图、身份、公司、客户资料或凭据。
+        Public form. Synthetic data only. Keep files, screenshots, personal details, employers, customers and passwords private.
   - type: dropdown
     id: scenario
     attributes:
-      label: 用途 / Use case
+      label: 你选的任务 / Task
       options:
         - 采购报价 / Quotes
         - 财务或供应商对账 / Reconciliation
         - 库存 / Inventory
         - 订单 / Orders
-        - 其他 / Other
-  - type: input
-    id: observation
-    attributes:
-      label: 哪一步顺手或卡住了？ / What worked or got in your way?
-      placeholder: 例如，能看到涨价但找不到原表行号 / Could not trace a change to the original row
+        - 其他或还没选 / Other or undecided
     validations:
       required: true
   - type: dropdown
+    id: progress
+    attributes:
+      label: 你完成到哪一步？ / How far did you get?
+      options:
+        - 暂未试用 / Have not tried it yet
+        - 下载或打开失败 / Could not download or open
+        - 打开后没完成核对 / Opened but could not finish
+        - 看到了结果但没找到目标 / Got results but could not find the answer
+        - 找到目标 / Found the answer
+        - 导出报告 / Exported a report
+        - 在下一次工作中又使用了 / Used it again on another occasion
+    validations:
+      required: true
+  - type: input
+    id: observation
+    attributes:
+      label: 请说一个具体结果或障碍 / One result or obstacle
+      placeholder: 例如，能看到换货但没找到原始行号 / I saw the item change but could not trace the source row
+    validations:
+      required: true
+  - type: input
+    id: workflow
+    attributes:
+      label: 上次实际核对时怎么做的？多久做一次？花了多少分钟？ / Last method, frequency and minutes spent
+      placeholder: 例如，每周用公式核对，约 30 分钟 / Weekly with formulas, about 30 minutes
+  - type: dropdown
+    id: next_step
+    attributes:
+      label: 下次你最可能怎么做？ / What would you most likely do next time?
+      description: 仅调研，不收款，不代表已有付费计划。 / Research only. No purchase or commitment.
+      options:
+        - 沿用原有方法 / Keep my existing method
+        - 继续使用免费版 / Use the free version again
+        - 想了解一次性模板配置费用 / Ask about one-time template setup pricing
+        - 想了解团队培训或维护费用 / Ask about team training or support pricing
+        - 不确定 / Unsure
+  - type: dropdown
     id: language
     attributes:
-      label: 试用时的界面语言 / Language used during the trial
+      label: 试用时的界面语言 / Interface language
       options:
         - 简体中文 / Simplified Chinese
         - English / 英语
-        - 跟随系统 / System
-        - 未能进入界面 / Could not open the app
+        - 未能进入界面 / Could not open
   - type: dropdown
     id: discovery
     attributes:
       label: 从哪里知道核表记？ / Where did you find us?
       options:
-        - GitHub 搜索或推荐 / GitHub search or recommendations
+        - GitHub
         - 搜索引擎 / Search engine
-        - 社区或文章 / Community or article
+        - V2EX
+        - Hacker News
+        - 其他社区或文章 / Other community or article
         - 朋友或同事 / Word of mouth
         - 其他 / Other

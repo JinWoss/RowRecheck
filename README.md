@@ -1,6 +1,10 @@
 # 核表记 RowRecheck · 离线核对 Excel 和 CSV
 
-**简体中文** · [English](README.en.md) · [下载 RC7 浏览器版 ZIP](https://github.com/JinWoss/RowRecheck/releases/download/v0.13.0-rc.7/RowRecheck-v0.13.0-rc.7-browser.zip) · [中文演示](https://github.com/JinWoss/RowRecheck/releases/download/v0.13.0-rc.7/RowRecheck-RC7-zh.webm) · [两分钟试用](https://github.com/JinWoss/RowRecheck/issues/1)
+**简体中文** · [English](README.en.md) · [下载 RC7 浏览器版 ZIP](https://github.com/JinWoss/RowRecheck/releases/download/v0.13.0-rc.7/RowRecheck-v0.13.0-rc.7-browser.zip) · [中文演示](https://github.com/JinWoss/RowRecheck/releases/download/v0.13.0-rc.7/RowRecheck-RC7-zh.webm)
+
+**首批 10 人试用招募**　[任选一项模拟任务](docs/trial.md) · [直接留言](https://github.com/JinWoss/RowRecheck/issues/1)
+
+采购、对账、订单、库存，选平时最常做的一项。无需上传文件。
 
 **报价表换了行序，同一件物料又有多家供应商，怎么找出哪一家涨价了？** 核表记用供应商编码和物料号一起匹配，把旧值、新值和两张表的原始行号放在同一行。下面的示例中，S01 的含税单价从 **11.30 涨到 12.43**，S02 的差额在容差内。
 
