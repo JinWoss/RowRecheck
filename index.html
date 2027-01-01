@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="核表记 · 体验如何匹配两期订单、报价、发票和门店库存。Try four Excel and CSV comparison examples from RowRecheck. No files required."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'"
+    />
+    <title>核表记 · RowRecheck | Excel &amp; CSV</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="demo.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="shell">
+        <div class="brand">
+          <img src="logo.svg" width="35" height="35" alt="" /><span id="brand"
+            >核表记</span
+          ><span class="word">RowRecheck</span>
+        </div>
+        <div class="links">
+          <a href="https://github.com/JinWoss/RowRecheck">GitHub</a
+          ><button id="lang" type="button">English</button>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <noscript
+        >请开启 JavaScript 体验互动示例，或直接下载离线版。 Enable JavaScript to
+        try the example or download the offline kit.</noscript
+      >
+      <div class="lead">
+        <h1 id="headline">两张表，哪一行变了？</h1>
+        <p id="intro"></p>
+      </div>
+      <nav id="modes"></nav>
+      <section class="sheet" aria-labelledby="question">
+        <div class="task">
+          <div>
+            <h2 id="question"></h2>
+            <p id="prompt"></p>
+          </div>
+          <button type="button" id="reset"></button>
+        </div>
+        <div class="pair">
+          <div id="before"></div>
+          <div id="after"></div>
+        </div>
+        <div class="answer">
+          <div id="live" role="status" aria-live="polite" aria-atomic="true">
+            <strong id="summary"></strong>
+            <p id="why"></p>
+          </div>
+          <button type="button" id="action"></button>
+        </div>
+      </section>
+      <section class="bottom">
+        <div>
+          <h2 id="full"></h2>
+          <p id="instructions"></p>
+        </div>
+        <a
+          class="download"
+          href="https://github.com/JinWoss/RowRecheck/releases/download/v0.13.0-rc.7/RowRecheck-v0.13.0-rc.7-browser.zip"
+          ><svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+          ><span id="download">ZIP</span></a
+        >
+      </section>
+      <footer>
+        <p id="note"></p>
+        <div>
+          <a
+            id="guide"
+            href="https://github.com/JinWoss/RowRecheck/blob/main/docs/trial.md"
+          ></a
+          ><a
+            id="feedback"
+            href="https://github.com/JinWoss/RowRecheck/issues/1"
+          ></a
+          ><a href="LICENSE.txt">MIT</a>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>
