@@ -2,9 +2,9 @@
 
 [简体中文](README.md) · **English** · [Download the RC7 browser ZIP](https://github.com/JinWoss/RowRecheck/releases/download/v0.13.0-rc.7/RowRecheck-v0.13.0-rc.7-browser.zip) · [Watch the English demo](https://github.com/JinWoss/RowRecheck/releases/download/v0.13.0-rc.7/RowRecheck-RC7-en.webm)
 
-**Looking for our first 10 testers** · [Choose a sample task](docs/trial.md#english) · [Leave a comment](https://github.com/JinWoss/RowRecheck/issues/1)
+**[Try an order comparison in your browser](https://jinwoss.github.io/RowRecheck/#en/orders)** · [Four offline tasks](docs/trial.md#english) · [Leave a comment](https://github.com/JinWoss/RowRecheck/issues/1)
 
-Try quotes, reconciliation, orders or inventory with built-in data. No uploads needed.
+Explore [quotes](https://jinwoss.github.io/RowRecheck/#en/quotes), [invoices](https://jinwoss.github.io/RowRecheck/#en/invoices) or [inventory](https://jinwoss.github.io/RowRecheck/#en/inventory) with built-in examples. To compare your own files, download the offline ZIP.
 
 **Two suppliers quote the same part. The rows have moved. Which supplier raised its price?** Match on supplier code and material ID together to see old and new prices alongside the original row numbers. In this example, S01 went from **11.30 to 12.43**. The difference for S02 falls within tolerance.
 

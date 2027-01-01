@@ -4,6 +4,8 @@
 
 ## 简体中文
 
+**[先试网页模拟题](https://jinwoss.github.io/RowRecheck/#zh/orders)**，无需下载或上传文件。以下步骤用于离线版。反馈请说明用的是网页示例还是离线版。
+
 完整解压，在新版 Chrome 或 Edge 中打开 `RowRecheck.html`。用工作台右上角切换语言，然后选一个最接近日常工作的场景。全程只用内置模拟数据。
 
 | 任务 | 从工作台开始 | 试着找出 |
@@ -28,6 +30,8 @@
 [在招募帖留言](https://github.com/JinWoss/RowRecheck/issues/1)，说说你试了哪个场景、看到了什么或卡在哪里。如果愿意，再补一句上次在工作中怎么做、花了多久。没打开也可以反馈。[详细反馈表](https://github.com/JinWoss/RowRecheck/issues/new?template=trial.yml)
 
 ## English
+
+**[Try the web demo](https://jinwoss.github.io/RowRecheck/#en/orders)** with fixed examples and no download. The steps below are for offline RC7. Please mention which version you tried in your feedback.
 
 Extract the ZIP and open `RowRecheck.html` in a recent Chrome or Edge browser. Select English at the top right of Home before loading the sample. Choose one task that resembles your work. No data of your own is needed.
 

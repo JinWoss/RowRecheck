@@ -24,7 +24,9 @@ body:
     id: progress
     attributes:
       label: 你完成到哪一步？ / How far did you get?
+      description: 试过两个版本时，请填写离线版进度。 / If you tried both, report your offline progress.
       options:
+        - 只用过网页模拟题 / Tried only the web demo
         - 暂未试用 / Have not tried it yet
         - 下载或打开失败 / Could not download or open
         - 打开后没完成核对 / Opened but could not finish

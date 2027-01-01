@@ -2,9 +2,9 @@
 
 **简体中文** · [English](README.en.md) · [下载 RC7 浏览器版 ZIP](https://github.com/JinWoss/RowRecheck/releases/download/v0.13.0-rc.7/RowRecheck-v0.13.0-rc.7-browser.zip) · [中文演示](https://github.com/JinWoss/RowRecheck/releases/download/v0.13.0-rc.7/RowRecheck-RC7-zh.webm)
 
-**首批 10 人试用招募**　[任选一项模拟任务](docs/trial.md) · [直接留言](https://github.com/JinWoss/RowRecheck/issues/1)
+**[免下载，先试一道订单核对题](https://jinwoss.github.io/RowRecheck/#zh/orders)** · [四项离线任务](docs/trial.md) · [直接留言](https://github.com/JinWoss/RowRecheck/issues/1)
 
-采购、对账、订单、库存，选平时最常做的一项。无需上传文件。
+还可以试试[采购报价](https://jinwoss.github.io/RowRecheck/#zh/quotes)、[财务对账](https://jinwoss.github.io/RowRecheck/#zh/invoices)或[库存盘点](https://jinwoss.github.io/RowRecheck/#zh/inventory)。网页只展示模拟数据。核对自己的表格请下载离线版。
 
 **报价表换了行序，同一件物料又有多家供应商，怎么找出哪一家涨价了？** 核表记用供应商编码和物料号一起匹配，把旧值、新值和两张表的原始行号放在同一行。下面的示例中，S01 的含税单价从 **11.30 涨到 12.43**，S02 的差额在容差内。
 
